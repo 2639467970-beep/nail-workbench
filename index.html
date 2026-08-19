@@ -1,0 +1,2449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#fdf3f1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="工作台" />
+<title>美业工作台</title>
+<style>
+/* ========== 主题变量 ========== */
+:root {
+  --pink-50: #fdf3f1;
+  --pink-100: #fbe9e6;
+  --pink-200: #f3d4ce;
+  --pink-300: #e9b8af;
+  --pink-400: #d99a8e;
+  --pink-500: #c9766a;
+  --rose-500: #b9584f;
+  --gold-300: #f0d8a8;
+  --gold-500: #c89a55;
+  --green-100: #e8f3ec;
+  --green-500: #4a9b6e;
+  --blue-100: #e8eef5;
+  --blue-500: #5b7da8;
+  --purple-100: #efe5ff;
+  --purple-500: #6b4caf;
+  --bg: #faf6f4;
+  --card: #ffffff;
+  --text: #4a3a3a;
+  --text-2: #8a7373;
+  --text-3: #b6a4a4;
+  --border: #f0e4e2;
+  --shadow: 0 8px 24px rgba(201, 118, 106, 0.08);
+  --shadow-2: 0 12px 32px rgba(201, 118, 106, 0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+
+/* ========== 基础 ========== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  overscroll-behavior-y: none;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, select, textarea { font-family: inherit; font-size: 14px; }
+h1, h2, h3, h4, p { margin: 0; }
+
+.app {
+  max-width: 420px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--bg);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 60px rgba(0,0,0,.08);
+}
+@media (min-width: 540px) {
+  body { padding: 16px; background: #efe2df; }
+  .app { border-radius: 28px; overflow: hidden; min-height: 90vh; }
+}
+
+/* ========== 状态栏 ========== */
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 22px 6px;
+  font-weight: 600; font-size: 15px;
+  background: linear-gradient(180deg, #fdf3f1, #fbe9e6);
+}
+.status-bar .status-icons { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #4a3a3a; }
+.status-bar b { font-weight: 600; }
+
+/* ========== 顶部导航 ========== */
+.top-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #fbe9e6, #fdf3f1);
+}
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.55);
+}
+.icon-btn:active { transform: scale(0.96); }
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose-500); }
+.brand h1 { font-size: 15px; font-weight: 600; color: var(--rose-500); letter-spacing: .5px; }
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.circle-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--rose-500);
+  display: inline-block; opacity: .5;
+}
+
+/* ========== 布局 ========== */
+.layout { display: flex; flex: 1; min-height: 0; }
+
+/* ========== 侧栏 ========== */
+.sidebar {
+  width: 110px; background: #fff; padding: 12px 8px;
+  display: flex; flex-direction: column; gap: 14px;
+  border-right: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.user-chip {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 6px 0 10px;
+  border-bottom: 1px solid var(--border);
+}
+.avatar {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--pink-300), var(--rose-500));
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px;
+}
+.user-name { font-size: 13px; font-weight: 600; }
+.nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
+.nav::-webkit-scrollbar { width: 0; }
+.nav-group-title {
+  font-size: 11px; color: var(--text-3);
+  padding: 10px 8px 4px; letter-spacing: .5px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 10px;
+  color: var(--text-2); font-size: 13px; text-align: left;
+  transition: all .2s;
+}
+.nav-item .ico { width: 16px; text-align: center; opacity: .8; font-size: 14px; }
+.nav-item:hover { background: var(--pink-50); }
+.nav-item.active {
+  background: linear-gradient(90deg, var(--pink-200), transparent);
+  color: var(--rose-500); font-weight: 600;
+  position: relative;
+}
+.nav-item.active::before {
+  content: ""; position: absolute; left: -8px; top: 8px; bottom: 8px;
+  width: 3px; border-radius: 0 3px 3px 0; background: var(--rose-500);
+}
+.nav-badge {
+  margin-left: auto; background: var(--rose-500); color: #fff;
+  font-size: 10px; min-width: 16px; height: 16px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; padding: 0 4px;
+}
+
+/* ========== 主内容 ========== */
+.content {
+  flex: 1; padding: 14px 14px 90px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+.content::-webkit-scrollbar { width: 0; }
+
+/* ========== 通用 ========== */
+.page-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.page-title .meta { font-size: 12px; color: var(--text-2); font-weight: 400; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.section { margin-bottom: 18px; }
+.section-title {
+  font-size: 14px; font-weight: 600; color: var(--text);
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.section-title .more { font-size: 12px; color: var(--text-2); font-weight: 400; cursor: pointer; }
+
+.card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 14px; box-shadow: var(--shadow); margin-bottom: 10px;
+  transition: transform .15s, box-shadow .15s;
+}
+.card:active { transform: scale(.99); box-shadow: var(--shadow-2); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+.stat-card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 12px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 4px; background: var(--rose-500);
+}
+.stat-card .label { font-size: 11px; color: var(--text-3); display: flex; align-items: center; gap: 4px; }
+.stat-card .value { font-size: 22px; font-weight: 700; color: var(--text); margin-top: 6px; }
+.stat-card .sub { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+.stat-card.gold::before { background: var(--gold-500); }
+.stat-card.gold .value { color: var(--gold-500); }
+.stat-card.rose .value { color: var(--rose-500); }
+.stat-card.green::before { background: var(--green-500); }
+.stat-card.green .value { color: var(--green-500); }
+.stat-card.blue::before { background: var(--blue-500); }
+.stat-card.blue .value { color: var(--blue-500); }
+
+/* 标签 */
+.tag {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 500;
+}
+.tag.done { background: var(--green-100); color: var(--green-500); }
+.tag.pending { background: #fde7e3; color: var(--rose-500); }
+.tag.confirm { background: #fff5e0; color: #b07a17; }
+.tag.cancel { background: #f0f0f0; color: #888; }
+.tag.gold { background: #fff5e0; color: #b07a17; }
+.tag.silver { background: var(--blue-100); color: var(--blue-500); }
+.tag.diamond { background: var(--purple-100); color: var(--purple-500); }
+.tag.normal { background: #f0f0f0; color: #777; }
+.tag.warn { background: #fff0e0; color: #c8741f; }
+.tag.danger { background: #fde7e3; color: var(--rose-500); }
+
+/* 头像 */
+.avatar-sm {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--pink-200), var(--pink-400));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 14px;
+  flex-shrink: 0;
+}
+.avatar-lg { width: 44px; height: 44px; font-size: 16px; }
+
+/* 行 */
+.row {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border-radius: var(--radius);
+  padding: 12px; margin-bottom: 10px;
+  box-shadow: var(--shadow);
+  transition: transform .15s;
+}
+.row:active { transform: scale(.99); }
+.row .body { flex: 1; min-width: 0; }
+.row .title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.row .sub { font-size: 12px; color: var(--text-2); margin-top: 3px; display: flex; gap: 6px; flex-wrap: wrap; }
+.row .sub .dot { color: var(--text-3); }
+.row .right { display: flex; align-items: center; gap: 8px; }
+.row .arrow { color: var(--text-3); font-size: 18px; }
+
+/* 按钮 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 500;
+  background: var(--pink-100); color: var(--rose-500);
+  transition: all .15s;
+}
+.btn:active { transform: scale(.96); }
+.btn-primary { background: linear-gradient(135deg, var(--rose-500), var(--pink-400)); color: #fff; }
+.btn-ghost { background: transparent; color: var(--rose-500); }
+.btn-danger { background: #fff; color: var(--rose-500); border: 1px solid var(--pink-200); }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+
+.fab {
+  position: absolute; right: 20px; bottom: calc(20px + var(--safe-bottom));
+  width: 54px; height: 54px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose-500), var(--pink-400));
+  color: #fff; font-size: 26px; font-weight: 300;
+  box-shadow: 0 8px 24px rgba(185, 88, 79, 0.4);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 10;
+}
+.fab:active { transform: scale(.92); }
+
+/* 日历 */
+.calendar {
+  background: var(--card); border-radius: var(--radius);
+  padding: 14px; box-shadow: var(--shadow);
+}
+.calendar-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.calendar-title { font-size: 16px; font-weight: 700; }
+.calendar-nav { display: flex; gap: 6px; }
+.calendar-nav button {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--pink-100); color: var(--rose-500);
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 11px; color: var(--text-3); padding-bottom: 6px; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.day {
+  aspect-ratio: 1; border-radius: 10px; background: var(--pink-50);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 13px; cursor: pointer; position: relative;
+  transition: all .15s;
+}
+.day.muted { opacity: .3; }
+.day.today { background: var(--rose-500); color: #fff; font-weight: 700; }
+.day.selected { box-shadow: 0 0 0 2px var(--rose-500); }
+.day .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--rose-500); margin-top: 2px; }
+.day.has-appt .dot { display: block; }
+.day:not(.has-appt) .dot { display: none; }
+.day:active { transform: scale(.96); }
+
+.slot-list { margin-top: 14px; }
+.slot-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px; background: var(--card); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow); margin-bottom: 8px;
+}
+.slot-time { font-weight: 700; font-size: 13px; min-width: 50px; color: var(--rose-500); }
+.slot-body { flex: 1; font-size: 12px; }
+.slot-body .name { font-weight: 600; color: var(--text); font-size: 13px; }
+.slot-body .meta { color: var(--text-2); margin-top: 2px; }
+
+/* 排班表 */
+.shift-grid {
+  background: var(--card); border-radius: var(--radius);
+  padding: 10px; box-shadow: var(--shadow); overflow-x: auto;
+}
+.shift-grid table { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 11px; min-width: 360px; }
+.shift-grid th, .shift-grid td { padding: 6px 4px; text-align: center; border-radius: 6px; }
+.shift-grid th { background: var(--pink-100); color: var(--rose-500); font-weight: 600; }
+.shift-grid td.staff { background: #fff; color: var(--text); font-weight: 600; text-align: left; padding-left: 8px; white-space: nowrap; }
+.shift-grid td.empty { background: var(--pink-50); color: var(--text-3); }
+.shift-grid td.morning { background: var(--pink-200); color: var(--rose-500); font-weight: 600; }
+.shift-grid td.afternoon { background: #fff5e0; color: #b07a17; font-weight: 600; }
+.shift-grid td.full { background: var(--gold-300); color: #fff; font-weight: 600; }
+.shift-grid td.off { background: #f0f0f0; color: var(--text-3); }
+.shift-grid td.editable { cursor: pointer; }
+
+/* 表单 */
+.form-card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 14px; box-shadow: var(--shadow); margin-bottom: 10px;
+}
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 6px; font-weight: 500; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: #fff; outline: none; transition: border .15s;
+  color: var(--text);
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--rose-500); }
+.form-textarea { min-height: 70px; resize: vertical; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+.field-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-chip {
+  padding: 6px 12px; border-radius: 999px; background: var(--pink-50);
+  font-size: 12px; color: var(--text-2); cursor: pointer; user-select: none;
+}
+.tag-chip.selected { background: var(--rose-500); color: #fff; }
+
+/* 抽屉 */
+.drawer-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,.35);
+  opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50;
+}
+.drawer-mask.show { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed; bottom: 0; left: 50%; transform: translate(-50%, 100%);
+  width: 100%; max-width: 420px; height: 80vh; max-height: 80vh;
+  background: #fff; border-radius: 20px 20px 0 0;
+  display: flex; flex-direction: column; transition: transform .3s;
+  z-index: 60;
+}
+.drawer.show { transform: translate(-50%, 0); }
+.drawer-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+}
+.drawer-header h3 { font-size: 16px; font-weight: 700; }
+.text-btn { color: var(--text-2); font-size: 14px; padding: 6px; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 16px 18px; }
+.drawer-footer {
+  padding: 12px 18px calc(12px + var(--safe-bottom));
+  border-top: 1px solid var(--border); display: flex; gap: 10px;
+}
+.drawer-footer .btn { flex: 1; padding: 12px; font-size: 14px; font-weight: 600; }
+
+/* Toast */
+.toast {
+  position: fixed; top: 60px; left: 50%; transform: translate(-50%, -20px);
+  background: rgba(74,58,58,.92); color: #fff; padding: 10px 18px;
+  border-radius: 10px; font-size: 13px; opacity: 0; pointer-events: none;
+  transition: all .25s; z-index: 100; max-width: 80%; text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 进度 */
+.progress { height: 6px; background: var(--pink-50); border-radius: 3px; overflow: hidden; }
+.progress > b { display: block; height: 100%; background: linear-gradient(90deg, var(--pink-400), var(--rose-500)); border-radius: 3px; }
+
+/* 工具 */
+.flex { display: flex; align-items: center; }
+.flex-1 { flex: 1; }
+.gap-6 { gap: 6px; } .gap-10 { gap: 10px; } .gap-14 { gap: 14px; }
+.text-rose { color: var(--rose-500); }
+.text-gold { color: var(--gold-500); }
+.text-green { color: var(--green-500); }
+.text-blue { color: var(--blue-500); }
+.text-3 { color: var(--text-3); }
+.muted { color: var(--text-3); }
+.mb-8 { margin-bottom: 8px; } .mb-12 { margin-bottom: 12px; } .mb-16 { margin-bottom: 16px; }
+
+/* 搜索 */
+.search-box {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card); border-radius: var(--radius);
+  padding: 10px 14px; box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+.search-box .ico { color: var(--text-3); }
+.search-box input { flex: 1; border: none; outline: none; background: transparent; }
+
+/* 筛选 */
+.filter-bar {
+  display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto;
+}
+.filter-bar::-webkit-scrollbar { height: 0; }
+.filter-bar .filter {
+  padding: 6px 14px; border-radius: 999px; background: var(--card);
+  font-size: 12px; color: var(--text-2); white-space: nowrap; flex-shrink: 0;
+}
+.filter-bar .filter.active { background: var(--rose-500); color: #fff; }
+
+/* 空状态 */
+.empty {
+  text-align: center; padding: 30px 20px; color: var(--text-3);
+}
+.empty .ico { font-size: 36px; margin-bottom: 8px; }
+.empty .hint { font-size: 12px; margin-top: 6px; }
+
+/* ============ 新增模块样式 ============ */
+
+/* 提醒卡片 */
+.alert-card {
+  background: linear-gradient(135deg, #fff5e0, #fbe9e6);
+  border-radius: var(--radius); padding: 12px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 10px;
+}
+.alert-card .ico { font-size: 20px; }
+.alert-card .body { flex: 1; font-size: 12px; color: var(--text); }
+.alert-card .body b { color: var(--rose-500); }
+
+/* 库存 */
+.stock-bar {
+  display: flex; align-items: center; gap: 6px; margin-top: 6px;
+}
+.stock-bar .level {
+  flex: 1; height: 6px; background: var(--pink-50); border-radius: 3px; overflow: hidden;
+}
+.stock-bar .level > i { display: block; height: 100%; border-radius: 3px; }
+.stock-bar .level.low > i { background: var(--rose-500); }
+.stock-bar .level.mid > i { background: var(--gold-500); }
+.stock-bar .level.high > i { background: var(--green-500); }
+.stock-bar .num { font-size: 12px; font-weight: 700; }
+
+/* 收银数字键盘 */
+.cash-pad {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin-top: 10px;
+}
+.cash-key {
+  padding: 16px 0; background: var(--pink-50); border-radius: 10px;
+  font-size: 18px; font-weight: 600; color: var(--text);
+}
+.cash-key:active { background: var(--pink-200); }
+.cash-key.op { background: var(--pink-200); color: var(--rose-500); }
+
+.cash-display {
+  background: linear-gradient(135deg, #fdf3f1, #fbe9e6);
+  border-radius: var(--radius); padding: 16px; text-align: right;
+  font-size: 30px; font-weight: 700; color: var(--rose-500);
+  margin-bottom: 10px; min-height: 70px;
+}
+.cash-display .small { font-size: 12px; color: var(--text-2); font-weight: 400; }
+
+/* 套餐 */
+.package-card {
+  background: linear-gradient(135deg, #fff5e0, #fdf3f1);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
+  position: relative; overflow: hidden;
+}
+.package-card::after {
+  content: "🏷"; position: absolute; right: -10px; top: -10px;
+  font-size: 60px; opacity: .08;
+}
+.package-card .title { font-size: 14px; font-weight: 700; }
+.package-card .price { font-size: 22px; font-weight: 700; color: var(--gold-500); margin: 6px 0; }
+.package-card .meta { font-size: 12px; color: var(--text-2); }
+
+/* 优惠券 */
+.coupon {
+  display: flex; align-items: center; background: #fff;
+  border-radius: var(--radius); overflow: hidden; margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+.coupon .left {
+  background: linear-gradient(135deg, var(--rose-500), var(--pink-400));
+  color: #fff; padding: 14px 12px; text-align: center; min-width: 90px;
+}
+.coupon .left .amount { font-size: 22px; font-weight: 700; }
+.coupon .left .unit { font-size: 11px; }
+.coupon .right { flex: 1; padding: 12px; }
+.coupon .right .name { font-size: 13px; font-weight: 600; }
+.coupon .right .desc { font-size: 11px; color: var(--text-2); margin-top: 3px; }
+.coupon.used { opacity: .5; }
+.coupon.used .left { background: #ccc; }
+
+/* 业绩进度 */
+.commission-bar { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.commission-bar .label { font-size: 11px; color: var(--text-3); width: 50px; }
+.commission-bar .bar { flex: 1; height: 8px; background: var(--pink-50); border-radius: 4px; overflow: hidden; }
+.commission-bar .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-300), var(--gold-500)); border-radius: 4px; }
+.commission-bar .val { font-size: 12px; font-weight: 700; color: var(--gold-500); min-width: 50px; text-align: right; }
+
+/* 步骤条 */
+.steps { display: flex; gap: 4px; margin: 8px 0; }
+.steps .step {
+  flex: 1; height: 4px; border-radius: 2px; background: var(--pink-100);
+}
+.steps .step.active { background: var(--rose-500); }
+
+/* 图标网格入口 */
+.icon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.icon-entry {
+  background: var(--card); border-radius: var(--radius);
+  padding: 12px 4px; text-align: center; box-shadow: var(--shadow);
+  transition: transform .15s;
+}
+.icon-entry:active { transform: scale(.96); }
+.icon-entry .ico { font-size: 22px; }
+.icon-entry .name { font-size: 11px; color: var(--text-2); margin-top: 4px; }
+.icon-entry .badge {
+  position: relative;
+}
+.icon-entry .badge::after {
+  content: ""; position: absolute; top: -2px; right: 8px;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--rose-500);
+}
+
+/* 分段控制 */
+.segment {
+  display: flex; background: var(--pink-100); border-radius: 10px; padding: 3px; margin-bottom: 12px;
+}
+.segment .seg {
+  flex: 1; padding: 8px; text-align: center; font-size: 12px; color: var(--text-2); border-radius: 8px;
+}
+.segment .seg.active { background: #fff; color: var(--rose-500); font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,.05); }
+
+/* 提成卡 */
+.commission-card {
+  background: var(--card); border-radius: var(--radius); padding: 14px;
+  box-shadow: var(--shadow); margin-bottom: 10px;
+}
+.commission-card .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.commission-card .head .name { font-weight: 700; font-size: 14px; }
+.commission-card .total { font-size: 20px; font-weight: 700; color: var(--gold-500); }
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span class="time" id="statusTime">--:--</span>
+    <span class="status-icons">
+      <span class="signal">📶</span>
+      <span class="wifi">📡</span>
+      <span class="battery">🔋<b id="batteryLevel">88</b>%</span>
+    </span>
+  </div>
+
+  <!-- 顶部 -->
+  <header class="top-bar">
+    <button class="icon-btn home-btn" data-nav="home" aria-label="首页">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 11l9-7 9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2v-9z" stroke="#9b8a8a" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1 id="brandTitle">美业工作台</h1>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn menu-btn" id="moreBtn" aria-label="更多">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#9b8a8a"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      </button>
+      <span class="circle-dot"></span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="user-chip">
+        <div class="avatar" id="ownerAvatar">店</div>
+        <div class="user-name" id="ownerName">店主</div>
+      </div>
+      <nav class="nav" id="navList">
+        <!-- 由 JS 渲染 -->
+      </nav>
+    </aside>
+
+    <main class="content" id="content"></main>
+  </div>
+
+  <button class="fab" id="fab" aria-label="新建">+</button>
+
+  <div class="drawer-mask" id="drawerMask"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <h3 id="drawerTitle">编辑</h3>
+      <button class="text-btn" id="drawerClose">取消</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer" id="drawerFooter"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+/* ============================================================
+ * 美业工作台 · 通用模板版
+ * 空数据 + 全类目可自定义 + 智能联动
+ * 适用：美甲 / 美睫 / 美容 / 美发 / 纹绣等门店
+ *
+ * 模块：
+ *   首页 / 日历预约 / 预约管理 / 今日班次 / 员工排班
+ *   顾客档案 / 会员扣卡 / 会员表单 / 皮肤档案
+ *   收银结算 / 充值套餐 / 库存耗材 / 营销拓客 / 回访提醒
+ *   技师数据 / 服务项目 / 产品统计 / 数据分析 / 设置
+ *
+ * 数据：localStorage 持久化
+ * ============================================================ */
+
+const STORE_KEY = 'beauty_workbench_v1';
+
+/* ---------- 工具 ---------- */
+const today = new Date();
+const fmtDate = (d) => {
+  const x = new Date(d);
+  const y = x.getFullYear(), m = String(x.getMonth()+1).padStart(2,'0'), dd = String(x.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dd}`;
+};
+const fmtHM = (d) => `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+const parseHM = (t) => { const [h,m] = (t||'0:0').split(':').map(Number); return h*60+m; };
+const uid = (p='id') => p + Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-3);
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+function toast(msg, t=1800) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(()=> el.classList.remove('show'), t);
+}
+const getCust = (id) => STORE.customers.find(c => c.id === id);
+const getStaff = (id) => STORE.staff.find(s => s.id === id);
+const getService = (id) => STORE.services.find(s => s.id === id);
+const getProduct = (id) => STORE.products.find(p => p.id === id);
+
+/* ---------- 空种子数据 ---------- */
+const SEED = {
+  store: { name: '美业工作台', owner: '店主', phone: '' },
+  staff: [],
+  services: [],
+  products: [],          // 库存耗材
+  customers: [],
+  appointments: [],
+  schedule: {},          // `${staffId}_${weekday(0=周一)}` -> 'm'|'a'|'f'|'off'
+  memberForms: [],
+  skinRecords: [],      // 皮肤/护理档案
+  packages: [],          // 充值套餐
+  coupons: [],           // 优惠券
+  checkin: [],
+  commissions: [],       // 提成记录
+  revisit: [],            // 回访任务
+  payQRCodes: {           // 收款二维码（base64 图片）
+    wechat: '',
+    alipay: '',
+    personal: '',
+  },
+  settings: {
+    openTime: '10:00', closeTime: '22:00',
+    remindBefore: 30,
+    storeAddr: '',
+    cardLevels: ['普通','银卡','金卡','钻卡'],
+    pointsRate: 10,     // 消费 X 元积 1 分
+    lowStockThreshold: 5,
+    revisitDays: 30,    // 超过 X 天未到店提醒
+    commissionRate: 30, // 提成 %
+  }
+};
+
+/* ---------- 持久化 ---------- */
+function loadStore() {
+  let data;
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) data = JSON.parse(raw);
+  } catch(e){}
+  if (!data) {
+    data = JSON.parse(JSON.stringify(SEED));
+    saveStore(data);
+    return data;
+  }
+  // 兼容老数据：补齐新增字段
+  if (!data.payQRCodes) data.payQRCodes = { wechat:'', alipay:'', personal:'' };
+  if (!data.settings) data.settings = {};
+  if (!data.skinRecords) data.skinRecords = [];
+  if (!data.packages) data.packages = [];
+  if (!data.coupons) data.coupons = [];
+  if (!data.commissions) data.commissions = [];
+  if (!data.revisit) data.revisit = [];
+  return data;
+}
+function saveStore(data) { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+let STORE = loadStore();
+
+/* ---------- 导航 ---------- */
+const NAV = [
+  { group: '概览', items: [
+    { key:'home', icon:'▦', name:'首页' },
+  ]},
+  { group: '预约·排班', items: [
+    { key:'calendar', icon:'📅', name:'日历预约' },
+    { key:'appointments', icon:'🗓️', name:'预约管理' },
+    { key:'today-shift', icon:'⏰', name:'今日班次' },
+    { key:'schedule', icon:'🧑‍💼', name:'员工排班' },
+  ]},
+  { group: '顾客·会员', items: [
+    { key:'customers', icon:'👤', name:'顾客档案' },
+    { key:'members', icon:'💳', name:'会员扣卡' },
+    { key:'member-forms', icon:'📝', name:'会员表单' },
+    { key:'skin', icon:'🧴', name:'皮肤档案' },
+    { key:'checkin', icon:'🎁', name:'打卡送礼' },
+    { key:'revisit', icon:'📞', name:'回访提醒' },
+  ]},
+  { group: '收银·营销', items: [
+    { key:'cashier', icon:'💰', name:'收银结算' },
+    { key:'pay-qr', icon:'📱', name:'收款码' },
+    { key:'packages', icon:'🎫', name:'充值套餐' },
+    { key:'coupons', icon:'🏷️', name:'优惠券' },
+  ]},
+  { group: '库存·业绩', items: [
+    { key:'inventory', icon:'📦', name:'库存耗材' },
+    { key:'staff', icon:'👩‍🔧', name:'技师业绩' },
+    { key:'services', icon:'✂️', name:'服务项目' },
+    { key:'analytics', icon:'📊', name:'数据分析' },
+  ]},
+  { group: '系统', items: [
+    { key:'settings', icon:'⚙️', name:'设置' },
+  ]},
+];
+
+let currentPage = 'home';
+const PAGES = {
+  home: renderHome,
+  calendar: renderCalendar,
+  appointments: renderAppointments,
+  'today-shift': renderTodayShift,
+  schedule: renderSchedule,
+  customers: renderCustomers,
+  members: renderMembers,
+  'member-forms': renderMemberForms,
+  skin: renderSkin,
+  checkin: renderCheckin,
+  revisit: renderRevisit,
+  cashier: renderCashier,
+  'pay-qr': renderPayQR,
+  packages: renderPackages,
+  coupons: renderCoupons,
+  inventory: renderInventory,
+  staff: renderStaff,
+  services: renderServices,
+  analytics: renderAnalytics,
+  settings: renderSettings,
+};
+
+function renderNav() {
+  const html = NAV.map(g => `
+    <div class="nav-group-title">${g.group}</div>
+    ${g.items.map(it => {
+      const badge = getPageBadge(it.key);
+      return `<button class="nav-item ${currentPage===it.key?'active':''}" data-page="${it.key}">
+        <span class="ico">${it.icon}</span><span>${it.name}</span>
+        ${badge ? `<span class="nav-badge">${badge}</span>` : ''}
+      </button>`;
+    }).join('')}
+  `).join('');
+  $('#navList').innerHTML = html;
+  $$('.nav-item').forEach(n => n.onclick = () => goto(n.dataset.page));
+}
+function getPageBadge(key) {
+  if (key === 'revisit') {
+    const overdue = STORE.revisit.filter(r => !r.done && new Date(r.date) < today).length;
+    return overdue || '';
+  }
+  if (key === 'inventory') {
+    const low = STORE.products.filter(p => p.stock <= (p.threshold||STORE.settings.lowStockThreshold)).length;
+    return low || '';
+  }
+  if (key === 'appointments') {
+    return STORE.appointments.filter(a => a.status==='pending' && a.date===fmtDate(today)).length || '';
+  }
+  return '';
+}
+
+function goto(page) {
+  if (!PAGES[page]) page = 'home';
+  currentPage = page;
+  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+  $('.content').scrollTop = 0;
+  PAGES[page]();
+  const sel = $(`.nav-item[data-page="${page}"]`);
+  if (sel) sel.scrollIntoView({ block: 'nearest' });
+  renderNav();
+}
+
+/* ---------- 抽屉 ---------- */
+function openDrawer(title, bodyHTML, footerHTML = '') {
+  $('#drawerTitle').textContent = title;
+  $('#drawerBody').innerHTML = bodyHTML;
+  $('#drawerFooter').innerHTML = footerHTML;
+  $('#drawer').classList.add('show');
+  $('#drawerMask').classList.add('show');
+}
+function closeDrawer() {
+  $('#drawer').classList.remove('show');
+  $('#drawerMask').classList.remove('show');
+}
+
+/* ---------- 通用空状态 ---------- */
+function emptyState(icon, text, hint='点击右上角或下方按钮添加') {
+  return `<div class="empty"><div class="ico">${icon}</div>${text}<div class="hint">${hint}</div></div>`;
+}
+
+/* ===========================================================
+ * 首页
+ * =========================================================== */
+function renderHome() {
+  const todayStr = fmtDate(today);
+  const todayAppts = STORE.appointments.filter(a => a.date === todayStr);
+  const doneRevenue = todayAppts.filter(a=>a.status==='done').reduce((s,a)=> s + (getService(a.serviceId)?.price||0), 0);
+  const wd = (today.getDay()+6)%7;
+  const onShift = STORE.staff.filter(s => {
+    const v = STORE.schedule[`${s.id}_${wd}`];
+    return v && v !== 'off';
+  });
+  const lowStock = STORE.products.filter(p => p.stock <= (p.threshold||STORE.settings.lowStockThreshold));
+  const revisits = STORE.revisit.filter(r => !r.done && new Date(r.date) < today).slice(0,3);
+
+  $('.content').innerHTML = `
+    <div class="section">
+      <div class="section-title"><span>今日数据</span><span class="more">${todayStr} 周${'日一二三四五六'[today.getDay()]}</span></div>
+      <div class="grid-2">
+        <div class="stat-card"><div class="label">今日预约</div><div class="value">${todayAppts.length}</div><div class="sub">已到店 ${todayAppts.filter(a=>a.status==='done').length}</div></div>
+        <div class="stat-card gold"><div class="label">今日营收</div><div class="value">¥${doneRevenue.toLocaleString()}</div><div class="sub">${todayAppts.filter(a=>a.status==='done').length} 单</div></div>
+        <div class="stat-card green"><div class="label">在班技师</div><div class="value">${onShift.length}</div><div class="sub">${STORE.staff.length} 人总编制</div></div>
+        <div class="stat-card rose"><div class="label">待办预约</div><div class="value">${todayAppts.filter(a=>a.status==='pending').length}</div><div class="sub">待确认 / 待到店</div></div>
+      </div>
+    </div>
+
+    ${lowStock.length ? `
+      <div class="section">
+        <div class="alert-card">
+          <div class="ico">⚠️</div>
+          <div class="body"><b>${lowStock.length}</b> 项耗材库存不足：${lowStock.slice(0,3).map(p=>p.name).join('、')}${lowStock.length>3?'...':''}</div>
+          <button class="btn btn-sm" onclick="goto('inventory')">查看</button>
+        </div>
+      </div>`:''}
+
+    ${revisits.length ? `
+      <div class="section">
+        <div class="alert-card" style="background:linear-gradient(135deg,#e8eef5,#fdf3f1);">
+          <div class="ico">📞</div>
+          <div class="body">有 <b>${revisits.length}</b> 位顾客回访逾期，建议联系</div>
+          <button class="btn btn-sm" onclick="goto('revisit')">去处理</button>
+        </div>
+      </div>`:''}
+
+    <div class="section">
+      <div class="section-title"><span>常用功能</span></div>
+      <div class="icon-grid">
+        <div class="icon-entry" onclick="goto('cashier')"><div class="ico">💰</div><div class="name">收银</div></div>
+        <div class="icon-entry" onclick="goto('pay-qr')"><div class="ico">📱</div><div class="name">收款码</div></div>
+        <div class="icon-entry" onclick="openApptDrawer()"><div class="ico">＋</div><div class="name">预约</div></div>
+        <div class="icon-entry" onclick="openCustDrawer()"><div class="ico">👤</div><div class="name">新客</div></div>
+        <div class="icon-entry" onclick="goto('members')"><div class="ico">💳</div><div class="name">扣卡</div></div>
+        <div class="icon-entry" onclick="goto('inventory')"><div class="ico">📦</div><div class="name">库存</div></div>
+        <div class="icon-entry" onclick="goto('packages')"><div class="ico">🎫</div><div class="name">套餐</div></div>
+        <div class="icon-entry" onclick="goto('coupons')"><div class="ico">🏷️</div><div class="name">优惠券</div></div>
+        <div class="icon-entry" onclick="goto('analytics')"><div class="ico">📊</div><div class="name">数据</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span>今日预约</span><span class="more" onclick="goto('appointments')">全部 ›</span></div>
+      ${todayAppts.length ? todayAppts.sort((a,b)=>a.time.localeCompare(b.time)).map(a => {
+        const c = getCust(a.custId); const sv = getService(a.serviceId); const st = getStaff(a.staffId);
+        const tag = a.status==='done'?'<span class="tag done">已到店</span>':a.status==='confirmed'?'<span class="tag confirm">已确认</span>':'<span class="tag pending">待确认</span>';
+        return `<div class="appt-item" onclick="openApptDrawer('${a.id}')">
+          <div class="avatar-sm avatar-lg" style="background:linear-gradient(135deg,${st?.color||'#e9b8af'},#c9766a)">${c?.initial||'?'}</div>
+          <div class="info">
+            <div class="name">${c?.name||'匿名顾客'} ${tag}</div>
+            <div class="meta">${a.time} · ${sv?.name||'-'} · ${st?.name||'未指派'}</div>
+          </div>
+        </div>`;
+      }).join('') : emptyState('🗓️','今日暂无预约','点击 + 新建')}
+    </div>
+  `;
+}
+
+/* ===========================================================
+ * 日历预约
+ * =========================================================== */
+let calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+let calendarSelected = fmtDate(today);
+
+function renderCalendar() {
+  $('.content').innerHTML = `
+    <div class="page-title">日历预约 <span class="meta" onclick="openApptDrawer()">+ 新建</span></div>
+    <div class="calendar">
+      <div class="calendar-head">
+        <div class="calendar-title" id="calTitle"></div>
+        <div class="calendar-nav">
+          <button id="calPrev">‹</button>
+          <button id="calToday">今</button>
+          <button id="calNext">›</button>
+        </div>
+      </div>
+      <div class="weekdays"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div>
+      <div class="days" id="calDays"></div>
+    </div>
+    <div class="section slot-list">
+      <div class="section-title"><span id="selectedDateLabel">${calendarSelected} 预约</span><span class="more" onclick="openApptDrawer({date:'${calendarSelected}'})">+ 添加</span></div>
+      <div id="daySlots"></div>
+    </div>
+  `;
+  drawCalendar();
+  $('#calPrev').onclick = () => { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth()-1, 1); drawCalendar(); };
+  $('#calNext').onclick = () => { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth()+1, 1); drawCalendar(); };
+  $('#calToday').onclick = () => { calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1); calendarSelected = fmtDate(today); drawCalendar(); drawDaySlots(); };
+}
+
+function drawCalendar() {
+  const y = calendarMonth.getFullYear(), m = calendarMonth.getMonth();
+  $('#calTitle').textContent = `${y} 年 ${m+1} 月`;
+  const firstWd = (new Date(y, m, 1).getDay()+6)%7;
+  const days = new Date(y, m+1, 0).getDate();
+  const prevDays = new Date(y, m, 0).getDate();
+  const apptDates = new Set(STORE.appointments.map(a => a.date));
+  let html = '';
+  for (let i=firstWd; i>0; i--) html += `<div class="day muted">${prevDays-i+1}</div>`;
+  for (let d=1; d<=days; d++) {
+    const dStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dStr === fmtDate(today);
+    const isSel = dStr === calendarSelected;
+    const hasAppt = apptDates.has(dStr);
+    html += `<div class="day ${isToday?'today':''} ${isSel?'selected':''} ${hasAppt?'has-appt':''}" data-date="${dStr}">${d}<div class="dot"></div></div>`;
+  }
+  const total = firstWd + days; const fill = (42 - total);
+  for (let i=1; i<=fill; i++) html += `<div class="day muted">${i}</div>`;
+  $('#calDays').innerHTML = html;
+  $$('#calDays .day').forEach(el => el.onclick = () => {
+    if (el.classList.contains('muted')) return;
+    calendarSelected = el.dataset.date;
+    $$('#calDays .day').forEach(d => d.classList.toggle('selected', d.dataset.date === calendarSelected));
+    drawDaySlots();
+  });
+  drawDaySlots();
+}
+
+function drawDaySlots() {
+  $('#selectedDateLabel').textContent = `${calendarSelected} 预约`;
+  const slots = STORE.appointments.filter(a => a.date === calendarSelected).sort((a,b)=>a.time.localeCompare(b.time));
+  if (!slots.length) { $('#daySlots').innerHTML = emptyState('🗓️','当日无预约'); return; }
+  $('#daySlots').innerHTML = slots.map(a => {
+    const c = getCust(a.custId); const sv = getService(a.serviceId); const st = getStaff(a.staffId);
+    const tag = a.status==='done'?'<span class="tag done">已到店</span>':a.status==='confirmed'?'<span class="tag confirm">已确认</span>':'<span class="tag pending">待确认</span>';
+    return `<div class="slot-item" onclick="openApptDrawer('${a.id}')">
+      <div class="slot-time">${a.time}</div>
+      <div class="slot-body">
+        <div class="name">${c?.name||'?'} · ${sv?.name||''}</div>
+        <div class="meta">${st?.name||'未指派'} · ${a.duration||60} 分钟${a.note?' · '+a.note:''}</div>
+      </div>
+      ${tag}
+    </div>`;
+  }).join('');
+}
+
+/* ===========================================================
+ * 预约管理
+ * =========================================================== */
+let apptFilter = 'all';
+function renderAppointments() {
+  $('.content').innerHTML = `
+    <div class="page-title">预约管理 <span class="meta" onclick="openApptDrawer()">+ 新建</span></div>
+    ${STORE.staff.length ? '' : `<div class="alert-card"><div class="ico">ℹ️</div><div class="body">尚未添加技师，<b onclick="goto('staff')">点这里添加技师</b></div></div>`}
+    <div class="search-box"><span class="ico">🔍</span><input id="apptSearch" placeholder="搜索顾客 / 电话 / 服务" /></div>
+    <div class="filter-bar">
+      <div class="filter ${apptFilter==='all'?'active':''}" data-f="all">全部</div>
+      <div class="filter ${apptFilter==='pending'?'active':''}" data-f="pending">待确认</div>
+      <div class="filter ${apptFilter==='confirmed'?'active':''}" data-f="confirmed">已确认</div>
+      <div class="filter ${apptFilter==='done'?'active':''}" data-f="done">已到店</div>
+      <div class="filter ${apptFilter==='today'?'active':''}" data-f="today">今天</div>
+    </div>
+    <div id="apptListAll"></div>
+  `;
+  const search = $('#apptSearch');
+  const refresh = () => drawApptList(search.value);
+  search.oninput = refresh;
+  $$('.filter-bar .filter').forEach(f => f.onclick = () => {
+    apptFilter = f.dataset.f;
+    $$('.filter-bar .filter').forEach(x => x.classList.toggle('active', x.dataset.f === apptFilter));
+    refresh();
+  });
+  refresh();
+}
+
+function drawApptList(keyword='') {
+  let list = STORE.appointments.slice().sort((a,b) => (b.date+b.time).localeCompare(a.date+a.time));
+  if (apptFilter !== 'all') {
+    if (apptFilter === 'today') list = list.filter(a => a.date === fmtDate(today));
+    else list = list.filter(a => a.status === apptFilter);
+  }
+  if (keyword) {
+    const k = keyword.toLowerCase();
+    list = list.filter(a => {
+      const c = getCust(a.custId); const sv = getService(a.serviceId);
+      return (c?.name||'').toLowerCase().includes(k) ||
+             (c?.phone||'').includes(k) ||
+             (sv?.name||'').toLowerCase().includes(k);
+    });
+  }
+  if (!list.length) { $('#apptListAll').innerHTML = emptyState('📭','暂无预约'); return; }
+  $('#apptListAll').innerHTML = list.map(a => {
+    const c = getCust(a.custId); const sv = getService(a.serviceId); const st = getStaff(a.staffId);
+    const tag = a.status==='done'?'<span class="tag done">已到店</span>':a.status==='confirmed'?'<span class="tag confirm">已确认</span>':'<span class="tag pending">待确认</span>';
+    return `<div class="row" onclick="openApptDrawer('${a.id}')">
+      <div class="avatar-sm avatar-lg" style="background:linear-gradient(135deg,${st?.color||'#e9b8af'},#c9766a)">${c?.initial||'?'}</div>
+      <div class="body">
+        <div class="title">${c?.name||'?'} ${tag}</div>
+        <div class="sub">${sv?.name||'-'} · ${st?.name||'未指派'} <span class="dot">·</span> ${a.date} ${a.time}</div>
+      </div>
+      <span class="arrow">›</span>
+    </div>`;
+  }).join('');
+}
+
+/* 预约抽屉 */
+window.openApptDrawer = (id, prefill) => {
+  const isNew = !id || typeof id !== 'string';
+  const a = !isNew ? STORE.appointments.find(x => x.id === id) : null;
+  const d = a || { ...prefill } || {};
+
+  if (!STORE.customers.length) { toast('请先添加顾客'); goto('customers'); return; }
+  if (!STORE.services.length) { toast('请先添加服务项目'); goto('services'); return; }
+  if (!STORE.staff.length) { toast('请先添加技师'); goto('staff'); return; }
+
+  const custOpts = STORE.customers.map(c => `<option value="${c.id}" ${c.id===d.custId?'selected':''}>${c.name} · ${c.phone||'-'}</option>`).join('');
+  const svOpts = STORE.services.map(s => `<option value="${s.id}" ${s.id===d.serviceId?'selected':''}>${s.name} · ¥${s.price} · ${s.duration}分钟</option>`).join('');
+  const staffOpts = STORE.staff.map(s => `<option value="${s.id}" ${s.id===d.staffId?'selected':''}>${s.name} · ${s.role||'-'}</option>`).join('');
+
+  openDrawer(isNew ? '新建预约' : '预约详情', `
+    <div class="form-group"><label>顾客</label><select class="form-select" id="fCust">${custOpts}</select></div>
+    <div class="form-group"><label>服务项目</label><select class="form-select" id="fSv">${svOpts}</select></div>
+    <div class="form-group"><label>技师</label><select class="form-select" id="fStaff">${staffOpts}</select><div id="slotHint" style="font-size:12px;color:var(--text-3);margin-top:6px;"></div></div>
+    <div class="form-row">
+      <div class="form-group"><label>日期</label><input class="form-input" type="date" id="fDate" value="${d.date||fmtDate(today)}"/></div>
+      <div class="form-group"><label>时间</label><input class="form-input" type="time" id="fTime" value="${d.time||'10:00'}"/></div>
+    </div>
+    <div class="form-group"><label>状态</label>
+      <div class="field-tags" id="fStatus">
+        ${['pending','confirmed','done','cancel'].map(s => `<span class="tag-chip ${(d.status||'pending')===s?'selected':''}" data-s="${s}">${({pending:'待确认',confirmed:'已确认',done:'已到店',cancel:'已取消'})[s]}</span>`).join('')}
+      </div>
+    </div>
+    <div class="form-group"><label>备注</label><textarea class="form-textarea" id="fNote" placeholder="老客户 / 提前到 / 注意事项...">${d.note||''}</textarea></div>
+    ${!isNew ? `<button class="btn btn-sm btn-danger" id="apptDel" style="margin-top:8px;">删除预约</button>`:''}
+  `, `
+    <button class="btn btn-ghost" onclick="closeDrawer()">取消</button>
+    <button class="btn btn-primary" id="apptSave">保存</button>
+  `);
+
+  let curStatus = d.status || 'pending';
+  $$('#fStatus .tag-chip').forEach(t => t.onclick = () => {
+    curStatus = t.dataset.s;
+    $$('#fStatus .tag-chip').forEach(x => x.classList.toggle('selected', x.dataset.s === curStatus));
+  });
+
+  const refreshHint = () => {
+    const staff = $('#fStaff').value; const date = $('#fDate').value; const time = $('#fTime').value;
+    const hint = $('#slotHint');
+    if (!staff || !date || !time) { hint.textContent = ''; return; }
+    const wd = ((new Date(date).getDay()+6)%7);
+    const shift = STORE.schedule[`${staff}_${wd}`];
+    const dur = getService($('#fSv').value)?.duration || 60;
+    const start = parseHM(time); const end = start + dur;
+    const fromH = parseHM(STORE.settings.openTime); const toH = parseHM(STORE.settings.closeTime);
+    if (shift === 'off' || !shift) { hint.innerHTML = `<span style="color:var(--rose-500);">⚠ 技师当日未排班</span>`; return; }
+    if (start < fromH || end > toH) { hint.innerHTML = `<span style="color:var(--rose-500);">⚠ 超出营业时段 ${STORE.settings.openTime}–${STORE.settings.closeTime}</span>`; return; }
+    const overlap = STORE.appointments.find(a => a.id !== (a?.id) && a.date === date && a.staffId === staff && Math.abs(parseHM(a.time)-start) < (a.duration+dur)/2 && a.status !== 'cancel');
+    if (overlap) {
+      const c = getCust(overlap.custId);
+      hint.innerHTML = `<span style="color:#b07a17;">⚠ 与 ${c?.name||'另一单'}（${overlap.time}）时段冲突</span>`;
+    } else {
+      hint.innerHTML = `<span style="color:var(--green-500);">✓ 档期合适，可预约</span>`;
+    }
+  };
+  ['fStaff','fDate','fTime','fSv'].forEach(id => $('#'+id).onchange = refreshHint);
+  refreshHint();
+
+  $('#apptSave').onclick = () => {
+    const obj = {
+      id: isNew ? uid('a') : id,
+      custId: $('#fCust').value,
+      serviceId: $('#fSv').value,
+      staffId: $('#fStaff').value,
+      date: $('#fDate').value,
+      time: $('#fTime').value,
+      duration: getService($('#fSv').value)?.duration || 60,
+      status: curStatus,
+      note: $('#fNote').value.trim(),
+    };
+    if (!obj.custId || !obj.serviceId || !obj.staffId || !obj.date || !obj.time) { toast('请填写完整信息'); return; }
+    const conflict = STORE.appointments.find(x => x.id !== obj.id && x.date === obj.date && x.staffId === obj.staffId && Math.abs(parseHM(x.time) - parseHM(obj.time)) < x.duration && x.status !== 'cancel');
+    if (conflict && !confirm(`时段与另一单（${getCust(conflict.custId)?.name} · ${conflict.time}）冲突，是否仍保存？`)) return;
+    if (isNew) STORE.appointments.push(obj);
+    else Object.assign(a, obj);
+    // 同时生成回访任务（完成预约后 30 天提醒）
+    if (obj.status === 'done') {
+      const rDate = new Date(obj.date); rDate.setDate(rDate.getDate() + STORE.settings.revisitDays);
+      STORE.revisit = STORE.revisit.filter(r => !(r.custId === obj.custId && r.source === 'appt'));
+      STORE.revisit.push({ id: uid('r'), custId: obj.custId, date: fmtDate(rDate), source: 'appt', done: false, note: obj.note });
+    }
+    saveStore(STORE);
+    toast(isNew ? '预约已创建' : '已保存');
+    closeDrawer();
+    goto(currentPage);
+  };
+
+  if (!isNew) {
+    const del = $('#apptDel');
+    if (del) del.onclick = () => {
+      if (!confirm('确定删除该预约？')) return;
+      STORE.appointments = STORE.appointments.filter(x => x.id !== id);
+      saveStore(STORE); toast('已删除'); closeDrawer(); goto(currentPage);
+    };
+  }
+};
+
+/* ===========================================================
+ * 今日班次
+ * =========================================================== */
+function renderTodayShift() {
+  const wd = (today.getDay()+6)%7;
+  const todayAppts = STORE.appointments.filter(a => a.date === fmtDate(today)).sort((a,b)=>a.time.localeCompare(b.time));
+  if (!STORE.staff.length) { $('.content').innerHTML = `<div class="page-title">今日班次</div>${emptyState('🧑‍💼','尚未添加技师','请先在「技师业绩」中添加技师')}`; return; }
+  $('.content').innerHTML = `
+    <div class="page-title">今日班次 <span class="meta">${fmtDate(today)} 周${'日一二三四五六'[today.getDay()]}</span></div>
+    ${STORE.staff.map(s => {
+      const shift = STORE.schedule[`${s.id}_${wd}`];
+      const map = { m:'早班', a:'午班', f:'全天', off:'休息' };
+      const work = todayAppts.filter(a => a.staffId === s.id);
+      const revenue = work.filter(a=>a.status==='done').reduce((sum,a)=> sum + (getService(a.serviceId)?.price||0), 0);
+      return `<div class="card">
+        <div class="row" style="box-shadow:none;padding:0;margin:0;">
+          <div class="avatar-sm avatar-lg" style="background:${s.color}">${s.short}</div>
+          <div class="body">
+            <div class="title">${s.name} <span class="tag ${shift==='off'?'cancel':shift==='f'?'gold':'confirm'}" style="margin-left:6px;">${map[shift]||'未排班'}</span></div>
+            <div class="sub">${work.length} 单预约 · 营收 ¥${revenue}</div>
+          </div>
+          <button class="btn btn-sm" onclick="goto('schedule')">排班</button>
+        </div>
+        ${work.length ? `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+          ${work.map(a => {
+            const c = getCust(a.custId); const sv = getService(a.serviceId);
+            return `<div class="row" style="box-shadow:none;padding:6px 0;margin:0;font-size:13px;">
+              <span class="text-rose" style="font-weight:700;width:50px;">${a.time}</span>
+              <span class="flex-1">${c?.name||'?'} · ${sv?.name||''}</span>
+            </div>`;
+          }).join('')}
+        </div>`:''}
+      </div>`;
+    }).join('')}
+  `;
+}
+
+/* ===========================================================
+ * 员工排班
+ * =========================================================== */
+let scheduleStart = (() => { const d = today; const wd = (d.getDay()+6)%7; return new Date(d.getTime() - wd*86400000); })();
+
+function renderSchedule() {
+  if (!STORE.staff.length) { $('.content').innerHTML = `<div class="page-title">员工排班</div>${emptyState('🧑‍💼','尚未添加技师')}`; return; }
+  const weekDates = Array.from({length:7}, (_,i) => new Date(scheduleStart.getTime()+i*86400000));
+  const labels = ['周一','周二','周三','周四','周五','周六','周日'];
+  const shiftMap = { m:'早', a:'午', f:'全', off:'休' };
+  $('.content').innerHTML = `
+    <div class="page-title">员工排班表 <span class="meta">
+      <button class="btn btn-sm" id="schedPrev">‹</button>
+      <button class="btn btn-sm" id="schedToday" style="margin:0 4px;">今</button>
+      <button class="btn btn-sm" id="schedNext">›</button>
+    </span></div>
+    <div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <span style="font-size:12px;color:var(--text-2);">本周统计：</span>
+      <span class="tag confirm">在班 ${STORE.staff.filter(s=>{const v=STORE.schedule[`${s.id}_${(today.getDay()+6)%7}`];return v&&v!=='off';}).length} 人</span>
+      <span class="tag gold">预约 ${STORE.appointments.length} 单</span>
+      <button class="btn btn-sm btn-primary" id="autoFill" style="margin-left:auto;">智能排班</button>
+    </div>
+    <div class="shift-grid">
+      <table>
+        <thead><tr><th>技师</th>${weekDates.map((d,i)=>`<th>${labels[i]}<br><span style="font-weight:400;opacity:.7;">${d.getMonth()+1}/${d.getDate()}</span></th>`).join('')}</tr></thead>
+        <tbody>
+          ${STORE.staff.map(s => `<tr>
+            <td class="staff"><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${s.color};color:#fff;font-size:10px;text-align:center;line-height:18px;">${s.short}</span> ${s.name}</td>
+            ${weekDates.map((d,i)=> {
+              const k = `${s.id}_${i}`;
+              const v = STORE.schedule[k] || 'off';
+              const cls = v==='m'?'morning':v==='a'?'afternoon':v==='f'?'full':'off';
+              return `<td class="${cls} editable" data-staff="${s.id}" data-day="${i}">${shiftMap[v]}</td>`;
+            }).join('')}
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:12px;color:var(--text-2);">
+      <span>点击单元格切换：</span>
+      <span class="tag" style="background:var(--pink-200);color:var(--rose-500);">早</span>
+      <span class="tag" style="background:#fff5e0;color:#b07a17;">午</span>
+      <span class="tag gold">全</span>
+      <span class="tag cancel">休</span>
+      <span class="muted">长按清空</span>
+    </div>
+    <div class="card">
+      <h4 style="font-size:14px;margin-bottom:8px;">📌 排班说明</h4>
+      <ul style="font-size:12px;color:var(--text-2);padding-left:18px;line-height:1.8;">
+        <li>早班：${STORE.settings.openTime}-14:00 · 午班：14:00-${STORE.settings.closeTime} · 全天：${STORE.settings.openTime}-${STORE.settings.closeTime}</li>
+        <li>点击单元格切换「早 / 午 / 全 / 休」，长按清空</li>
+        <li>「智能排班」会根据预约密度自动分配人员</li>
+        <li>数据自动保存，下次打开仍可使用</li>
+      </ul>
+    </div>
+  `;
+
+  $('#schedPrev').onclick = () => { scheduleStart = new Date(scheduleStart.getTime()-7*86400000); renderSchedule(); };
+  $('#schedNext').onclick = () => { scheduleStart = new Date(scheduleStart.getTime()+7*86400000); renderSchedule(); };
+  $('#schedToday').onclick = () => { const wd=(today.getDay()+6)%7; scheduleStart=new Date(today.getTime()-wd*86400000); renderSchedule(); };
+
+  $$('.shift-grid td.editable').forEach(td => {
+    let pressTimer;
+    const cycle = ['m','a','f','off'];
+    td.onclick = () => {
+      const sid = td.dataset.staff, day = td.dataset.day;
+      const cur = STORE.schedule[`${sid}_${day}`] || 'off';
+      const next = cycle[(cycle.indexOf(cur)+1) % cycle.length];
+      STORE.schedule[`${sid}_${day}`] = next;
+      saveStore(STORE);
+      td.textContent = shiftMap[next];
+      td.className = `${next==='m'?'morning':next==='a'?'afternoon':next==='f'?'full':'off'} editable`;
+    };
+    td.ontouchstart = () => { pressTimer = setTimeout(() => { STORE.schedule[`${td.dataset.staff}_${td.dataset.day}`]='off'; saveStore(STORE); renderSchedule(); }, 600); };
+    td.ontouchend = () => clearTimeout(pressTimer);
+  });
+
+  $('#autoFill').onclick = () => {
+    if (!STORE.appointments.length) { toast('暂无预约数据，按默认满排'); }
+    const counts = [0,0,0,0,0,0,0];
+    STORE.appointments.forEach(a => { const wd = (new Date(a.date).getDay()+6)%7; if (wd>=0 && wd<7) counts[wd]++; });
+    STORE.staff.forEach((s, idx) => {
+      for (let d=0; d<7; d++) {
+        let shift = 'off';
+        if (counts[d] >= 3 && idx < 2) shift = 'f';
+        else if (counts[d] >= 1 && idx < 3) shift = d < 5 ? 'm' : 'a';
+        STORE.schedule[`${s.id}_${d}`] = shift;
+      }
+    });
+    saveStore(STORE); toast('已智能排班'); renderSchedule();
+  };
+}
+
+/* ===========================================================
+ * 顾客档案
+ * =========================================================== */
+function renderCustomers() {
+  $('.content').innerHTML = `
+    <div class="page-title">顾客档案 <span class="meta" onclick="openCustDrawer()">+ 新增</span></div>
+    <div class="search-box"><span class="ico">🔍</span><input id="custSearch" placeholder="搜索姓名 / 电话 / 备注" /></div>
+    <div id="custList"></div>
+  `;
+  const refresh = () => {
+    const k = ($('#custSearch').value||'').toLowerCase();
+    const list = STORE.customers.filter(c => !k || c.name.toLowerCase().includes(k) || (c.phone||'').includes(k) || (c.note||'').toLowerCase().includes(k));
+    if (!list.length) { $('#custList').innerHTML = emptyState('👤','暂无顾客','点击右上角 + 添加第一位顾客'); return; }
+    $('#custList').innerHTML = list.map(c => {
+      const tagCls = { '金卡':'gold','银卡':'silver','钻卡':'diamond','VIP':'gold' }[c.card] || 'normal';
+      const lastAppt = STORE.appointments.filter(a=>a.custId===c.id).slice(-1)[0];
+      return `<div class="row" onclick="openCustDrawer('${c.id}')">
+        <div class="avatar-sm avatar-lg" style="background:linear-gradient(135deg,#e9b8af,#c9766a)">${c.initial}</div>
+        <div class="body">
+          <div class="title">${c.name} <span class="tag ${tagCls}">${c.card}</span></div>
+          <div class="sub">${c.phone||'-'}</div>
+          <div class="sub" style="margin-top:6px;">
+            <span>余额 <span class="text-gold" style="font-weight:600;">¥${c.balance||0}</span></span>
+            <span class="dot">·</span>
+            <span>积分 ${c.points||0}</span>
+            <span class="dot">·</span>
+            <span>累计 ¥${c.total||0}</span>
+          </div>
+        </div>
+        <span class="arrow">›</span>
+      </div>`;
+    }).join('');
+  };
+  refresh();
+  $('#custSearch').oninput = refresh;
+}
+
+window.openCustDrawer = (id) => {
+  const isNew = !id;
+  const c = isNew ? { name:'', phone:'', card:STORE.settings.cardLevels[0]||'普通', balance:0, points:0, total:0, allergy:'', birthday:'', note:'' } : { ...STORE.customers.find(x=>x.id===id) };
+  openDrawer(isNew ? '新增顾客' : '顾客档案', `
+    <div class="form-row">
+      <div class="form-group"><label>姓名</label><input class="form-input" id="cName" value="${c.name||''}"/></div>
+      <div class="form-group"><label>电话</label><input class="form-input" id="cPhone" value="${c.phone||''}" type="tel"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>会员等级</label>
+        <select class="form-select" id="cCard">
+          ${STORE.settings.cardLevels.map(x => `<option ${c.card===x?'selected':''}>${x}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>生日</label><input class="form-input" type="date" id="cBirth" value="${c.birthday||''}"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>储值余额 ¥</label><input class="form-input" type="number" id="cBal" value="${c.balance||0}"/></div>
+      <div class="form-group"><label>积分</label><input class="form-input" type="number" id="cPts" value="${c.points||0}"/></div>
+    </div>
+    <div class="form-group"><label>过敏 / 禁忌</label><textarea class="form-textarea" id="cAllergy" placeholder="例如：甲油 / 胶水 / 卸甲水">${c.allergy||''}</textarea></div>
+    <div class="form-group"><label>备注</label><textarea class="form-textarea" id="cNote" placeholder="消费习惯 / 偏好 / 禁忌">${c.note||''}</textarea></div>
+    ${!isNew ? `<div class="card" style="margin-top:8px;">
+      <div class="title" style="font-weight:600;margin-bottom:8px;">消费记录</div>
+      ${STORE.appointments.filter(a=>a.custId===id).slice(-5).reverse().map(a=>{
+        const sv = getService(a.serviceId);
+        return `<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px dashed var(--border);">
+          <span>${sv?.name||'-'}</span><span class="muted">${a.date} ${a.time}</span>
+        </div>`;
+      }).join('') || '<div class="muted" style="font-size:12px;">暂无消费记录</div>'}
+    </div>`:''}
+  `, `
+    ${!isNew ? '<button class="btn btn-danger" id="cDel">删除</button>' : ''}
+    <button class="btn btn-ghost" onclick="closeDrawer()">取消</button>
+    <button class="btn btn-primary" id="cSave">保存</button>
+  `);
+
+  $('#cSave').onclick = () => {
+    const obj = {
+      name: $('#cName').value.trim(),
+      phone: $('#cPhone').value.trim(),
+      initial: ($('#cName').value.trim()||'?').slice(0,1),
+      card: $('#cCard').value,
+      birthday: $('#cBirth').value,
+      balance: parseFloat($('#cBal').value)||0,
+      points: parseFloat($('#cPts').value)||0,
+      allergy: $('#cAllergy').value.trim(),
+      note: $('#cNote').value.trim(),
+    };
+    if (!obj.name) { toast('请输入姓名'); return; }
+    if (isNew) STORE.customers.push({ ...obj, id: uid('c'), total:0 });
+    else Object.assign(STORE.customers.find(x=>x.id===id), obj);
+    saveStore(STORE); toast('已保存'); closeDrawer(); renderCustomers();
+  };
+  if (!isNew) $('#cDel').onclick = () => {
+    if (!confirm('删除该顾客及其所有记录？')) return;
+    STORE.customers = STORE.customers.filter(x=>x.id!==id);
+    STORE.appointments = STORE.appointments.filter(a=>a.custId!==id);
+    STORE.memberForms = STORE.memberForms.filter(f=>f.custId!==id);
+    saveStore(STORE); toast('已删除'); closeDrawer(); renderCustomers();
+  };
+};
+
+/* ===========================================================
+ * 会员扣卡
+ * =========================================================== */
+function renderMembers() {
+  $('.content').innerHTML = `
+    <div class="page-title">会员扣卡 <span class="meta" onclick="openCustDrawer()">+ 新会员</span></div>
+    <div id="memberList"></div>
+  `;
+  if (!STORE.customers.length) { $('#memberList').innerHTML = emptyState('💳','暂无会员','先到「顾客档案」添加顾客'); return; }
+  $('#memberList').innerHTML = STORE.customers.map(c => {
+    const tagCls = { '金卡':'gold','银卡':'silver','钻卡':'diamond','VIP':'gold' }[c.card] || 'normal';
+    return `<div class="card">
+      <div class="row" style="box-shadow:none;padding:0;margin:0;">
+        <div class="avatar-sm avatar-lg" style="background:linear-gradient(135deg,#e9b8af,#c9766a)">${c.initial}</div>
+        <div class="body">
+          <div class="title">${c.name} <span class="tag ${tagCls}">${c.card}</span></div>
+          <div class="sub">${c.phone||'-'}</div>
+          <div class="sub" style="margin-top:6px;">
+            <span class="text-gold" style="font-size:20px;font-weight:700;">¥${c.balance||0}</span><span style="margin-left:4px;">储值</span>
+            <span class="dot" style="margin:0 8px;">·</span>
+            <span>${c.points||0} 积分</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;padding:8px 0 0;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary" onclick="openConsume('${c.id}')">扣卡消费</button>
+        <button class="btn btn-sm" onclick="openRecharge('${c.id}')">充值</button>
+        <button class="btn btn-sm" onclick="openMemberHistory('${c.id}')">历史</button>
+        <button class="btn btn-sm btn-danger" onclick="delMember('${c.id}')">删除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+window.openConsume = (id) => {
+  const c = STORE.customers.find(x=>x.id===id);
+  if (!STORE.services.length) { toast('请先在「服务项目」添加项目'); return; }
+  openDrawer(`扣卡 · ${c.name}`, `
+    <div class="form-group"><label>服务项目</label>
+      <select class="form-select" id="cmSv">${STORE.services.map(s=>`<option value="${s.id}" data-p="${s.price}">${s.name} · ¥${s.price}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>实付金额 ¥</label><input class="form-input" type="number" id="cmAmt" value="${STORE.services[0]?.price||0}"/></div>
+    <div class="form-group"><label>支付方式</label>
+      <div class="field-tags" id="cmPay">
+        ${['balance','cash','wechat','alipay','card'].map(p=>`<span class="tag-chip ${p==='balance'?'selected':''}" data-p="${p}">${({balance:'储值扣减',cash:'现金',wechat:'微信',alipay:'支付宝',card:'刷卡'})[p]}</span>`).join('')}
+      </div>
+    </div>
+    <div style="background:var(--pink-50);border-radius:10px;padding:10px;font-size:12px;color:var(--text-2);">
+      <div>当前余额：<b class="text-gold">¥${c.balance||0}</b></div>
+      <div>扣减后余额：<b class="text-rose" id="cmAfter">¥${Math.max(0, (c.balance||0) - (STORE.services[0]?.price||0))}</b></div>
+      <div>本次积分：<b id="cmPts">+${Math.floor((STORE.services[0]?.price||0)/STORE.settings.pointsRate)}</b></div>
+    </div>
+  `, `
+    <button class="btn btn-ghost" onclick="closeDrawer()">取消</button>
+    <button class="btn btn-primary" id="cmSave">确认扣卡</button>
+  `);
+  let pay = 'balance';
+  $$('#cmPay .tag-chip').forEach(t => t.onclick = () => { pay = t.dataset.p;
+    $$('#cmPay .tag-chip').forEach(x => x.classList.toggle('selected', x.dataset.p === pay)); });
+  $('#cmSv').onchange = () => { const p = parseFloat($('#cmSv').selectedOptions[0].dataset.p); $('#cmAmt').value = p; updateConsumeHint(); };
+  $('#cmAmt').oninput = updateConsumeHint;
+  function updateConsumeHint() {
+    const amt = parseFloat($('#cmAmt').value)||0;
+    $('#cmAfter').textContent = `¥${Math.max(0, (c.balance||0) - (pay==='balance'?amt:0))}`;
+    $('#cmPts').textContent = `+${Math.floor(amt/STORE.settings.pointsRate)}`;
+  }
+  $('#cmSave').onclick = () => {
+    const amt = parseFloat($('#cmAmt').value)||0;
+    if (pay === 'balance' && amt > (c.balance||0)) { toast('储值余额不足'); return; }
+    c.balance = Math.max(0, (c.balance||0) - (pay==='balance'?amt:0));
+    c.total = (c.total||0) + amt;
+    c.points = (c.points||0) + Math.floor(amt/STORE.settings.pointsRate);
+    STORE.appointments.push({
+      id: uid('a'), custId: c.id,
+      serviceId: $('#cmSv').value,
+      staffId: STORE.staff[0]?.id || '',
+      date: fmtDate(today), time: fmtHM(new Date()),
+      duration: getService($('#cmSv').value)?.duration||60, status: 'done',
+      note: `扣卡 ¥${amt} (${pay})`
+    });
+    saveStore(STORE); toast(`扣卡成功 · 余额 ¥${c.balance}`); closeDrawer(); renderMembers();
+  };
+};
+window.openRecharge = (id) => {
+  const c = STORE.customers.find(x=>x.id===id);
+  openDrawer(`充值 · ${c.name}`, `
+    <div class="form-group"><label>充值金额 ¥</label><input class="form-input" type="number" id="rcAmt" value="500"/></div>
+    <div class="form-group"><label>赠送金额 ¥</label><input class="form-input" type="number" id="rcGift" value="50"/></div>
+    <div class="form-group"><label>支付方式</label>
+      <div class="field-tags" id="rcPay">
+        ${['cash','wechat','alipay','card'].map(p=>`<span class="tag-chip ${p==='wechat'?'selected':''}" data-p="${p}">${({cash:'现金',wechat:'微信',alipay:'支付宝',card:'刷卡'})[p]}</span>`).join('')}
+      </div>
+    </div>
+    <div style="background:var(--pink-50);border-radius:10px;padding:10px;font-size:12px;color:var(--text-2);">
+      <div>当前余额：<b class="text-gold">¥${c.balance||0}</b></div>
+      <div>充值后：<b class="text-rose" id="rcAfter">¥${(c.balance||0)+550}</b></div>
+    </div>
+  `, `
+    <button class="btn btn-ghost" onclick="closeDrawer()">取消</button>
+    <button class="btn btn-primary" id="rcSave">确认充值</button>
+  `);
+  const calc = () => $('#rcAfter').textContent = `¥${(c.balance||0) + (parseFloat($('#rcAmt').value)||0) + (parseFloat($('#rcGift').value)||0)}`;
+  $('#rcAmt').oninput = calc; $('#rcGift').oninput = calc;
+  $('#rcSave').onclick = () => {
+    const amt = parseFloat($('#rcAmt').value)||0; const gift = parseFloat($('#rcGift').value)||0;
+    c.balance = (c.balance||0) + amt + gift;
+    c.points = (c.points||0) + Math.floor(amt/STORE.settings.pointsRate);
+    saveStore(STORE); toast(`充值成功 · 余额 ¥${c.balance}`); closeDrawer(); renderMembers();
+  };
+};
+window.openMemberHistory = (id) => {
+  const c = STORE.customers.find(x=>x.id===id);
+  const list = STORE.appointments.filter(a=>a.custId===id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  openDrawer(`${c.name} · 消费历史`, list.length ? list.map(a=>{
+    const sv = getService(a.serviceId); const tag = a.status==='done'?'<span class="tag done">已完成</span>':'<span class="tag pending">待办</span>';
+    return `<div class="row" style="box-shadow:none;margin:0;border-bottom:1px dashed var(--border);padding:8px 0;border-radius:0;">
+      <div class="body"><div class="title">${sv?.name||'-'} ${tag}</div><div class="sub">${a.date} ${a.time} · ¥${sv?.price||'-'}</div></div>
+    </div>`;
+  }).join('') : '<div class="empty">暂无记录</div>', `<button class="btn btn-primary" onclick="closeDrawer()">关闭</button>`);
+};
+window.delMember = (id) => {
+  if (!confirm('确定删除该会员？')) return;
+  STORE.customers = STORE.customers.filter(x=>x.id!==id);
+  saveStore(STORE); toast('已删除'); renderMembers();
+};
+
+/* ===========================================================
+ * 会员表单
+ * =========================================================== */
+function renderMemberForms() {
+  $('.content').innerHTML = `
+    <div class="page-title">会员表单 <span class="meta" onclick="openFormDrawer()">+ 新建</span></div>
+    <div class="card" style="background:linear-gradient(135deg,#fbe9e6,#fff5e0);">
+      <h4 style="font-size:14px;margin-bottom:6px;">📝 顾客档案表单</h4>
+      <p style="font-size:12px;color:var(--text-2);line-height:1.6;">
+        记录顾客肤质、过敏原、美甲习惯、护理偏好等关键信息，技师到岗前可一键查看，避免过敏与翻车。
+        字段可在「设置」中自定义。
+      </p>
+    </div>
+    <div id="formList"></div>
+  `;
+  if (!STORE.customers.length) { $('#formList').innerHTML = emptyState('📝','暂无顾客','先添加顾客'); return; }
+  const list = STORE.memberForms;
+  $('#formList').innerHTML = list.length ? list.map(f => {
+    const c = getCust(f.custId);
+    const tagHtml = (f.tags||[]).map(t => `<span class="tag ${t==='VIP'?'gold':t==='过敏'?'danger':'pending'}">${t}</span>`).join(' ');
+    return `<div class="form-card" onclick="openFormDrawer('${f.id}')">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div class="avatar-sm">${c?.initial||'?'}</div>
+        <div class="flex-1">
+          <div class="title">${c?.name||'?'}</div>
+          <div class="sub" style="font-size:12px;color:var(--text-3);">更新 ${f.lastVisit||'-'}</div>
+        </div>
+        <button class="btn btn-sm" onclick="openFormDrawer('${f.id}');event.stopPropagation();">编辑</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px;">
+        <div><div class="text-3">肤质</div><div style="font-weight:600;">${f.skin||'-'}</div></div>
+        <div><div class="text-3">甲况</div><div style="font-weight:600;">${f.nailType||'-'}</div></div>
+        <div><div class="text-3">过敏</div><div style="font-weight:600;color:${f.allergy?'var(--rose-500)':'var(--text)'};">${f.allergy||'无'}</div></div>
+      </div>
+      <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
+        <div class="sub" style="font-size:12px;color:var(--text-2);line-height:1.6;">${f.note||'暂无备注'}</div>
+        <div style="margin-top:6px;">${tagHtml}</div>
+      </div>
+    </div>`;
+  }).join('') : emptyState('📝','暂无表单','点击右上角 + 创建');
+}
+window.openFormDrawer = (id) => {
+  const isNew = !id;
+  const f = isNew ? { custId: STORE.customers[0]?.id, skin:'', nailType:'', allergy:'', note:'', tags:[], lastVisit: fmtDate(today) } : { ...STORE.memberForms.find(x=>x.id===id) };
+  if (!STORE.customers.length) { toast('请先添加顾客'); return; }
+  openDrawer(isNew ? '新建会员表单' : '编辑会员表单', `
+    <div class="form-group"><label>顾客</label>
+      <select class="form-select" id="ffCust">${STORE.customers.map(c => `<option value="${c.id}" ${c.id===f.custId?'selected':''}>${c.name}</option>`).join('')}</select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>肤质</label><select class="form-select" id="ffSkin">${['干性','油性','混合','敏感','中性'].map(x=>`<option ${f.skin===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="form-group"><label>甲况</label><select class="form-select" id="ffNail">${['薄软','厚硬','正常','易脆','受损','美甲过度'].map(x=>`<option ${f.nailType===x?'selected':''}>${x}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-group"><label>过敏原（多选）</label>
+      <div class="field-tags" id="ffAllergy">${['甲油','胶水','甲油胶','卸甲水','无'].map(x=>`<span class="tag-chip ${(f.allergy||'').includes(x)?'selected':''}" data-a="${x}">${x}</span>`).join('')}</div>
+    </div>
+    <div class="form-group"><label>标签</label>
+      <div class="field-tags" id="ffTags">${['VIP','回访重点','手法轻柔','不推荐延长甲','可发朋友圈'].map(x=>`<span class="tag-chip ${(f.tags||[]).includes(x)?'selected':''}" data-t="${x}">${x}</span>`).join('')}</div>
+    </div>
+    <div class="form-group"><label>技师备注 / 顾客偏好</label><textarea class="form-textarea" id="ffNote" placeholder="喜欢简约款 / 怕疼手法要轻 / 不要推左右甲">${f.note||''}</textarea></div>
+  `, `
+    ${!isNew ? '<button class="btn btn-danger" id="ffDel">删除</button>' : ''}
+    <button class="btn btn-ghost" onclick="closeDrawer()">取消</button>
+    <button class="btn btn-primary" id="ffSave">保存</button>
+  `);
+  let allergies = (f.allergy||'').split(/[,，、]/).filter(Boolean);
+  $$('#ffAllergy .tag-chip').forEach(t => t.onclick = () => {
+    const a = t.dataset.a;
+    if (a === '无') allergies = ['无'];
+    else { allergies = allergies.filter(x => x !== '无'); if (allergies.includes(a)) allergies = allergies.filter(x=>x!==a); else allergies.push(a); }
+    $$('#ffAllergy .tag-chip').forEach(x => x.classList.toggle('selected', allergies.includes(x.dataset.a)));
+  });
+  let tags = (f.tags||[]).slice();
+  $$('#ffTags .tag-chip').forEach(t => t.onclick = () => {
+    const tag = t.dataset.t;
+    if (tags.includes(tag)) tags = tags.filter(x=>x!==tag); else tags.push(tag);
+    $$('#ffTags .tag-chip').forEach(x => x.classList.toggle('selected', tags.includes(x.dataset.t)));
+  });
+  $('#ffSave').onclick = () => {
+    const obj = {
+      custId: $('#ffCust').value, skin: $('#ffSkin').value, nailType: $('#ffNail').value,
+      allergy: allergies.filter(x=>x!=='无').join('、'),
+      tags, note: $('#ffNote').value.trim(), lastVisit: fmtDate(today),
+    };
+    if (isNew) { obj.id = uid('f'); STORE.memberForms.push(obj); }
+    else Object.assign(STORE.memberForms.find(x=>x.id===id), obj);
+    saveStore(STORE); toast('表单已保存'); closeDrawer(); renderMemberForms();
+  };
+  if (!isNew) $('#ffDel').onclick = () => {
+    if (!confirm('确定删除该表单？')) return;
+    STORE.memberForms = STORE.memberForms.filter(x=>x.id!==id);
+    saveStore(STORE); toast('已删除'); closeDrawer(); renderMemberForms();
+  };
+};
+
+/* ===========================================================
+ * 皮肤档案（新增）
+ * =========================================================== */
+function renderSkin() {
+  $('.content').innerHTML = `
+    <div class="page-title">皮肤档案 <span class="meta" onclick="openSkinDrawer()">+ 新建</span></div>
+    <div class="card" style="background:linear-gradient(135deg,#e8eef5,#fdf3f1);">
+      <h4 style="font-size:14px;margin-bottom:6px;">🧴 皮肤/护理档案</h4>
+      <p style="font-size:12px;color:var(--text-2);line-height:1.6;">
+        记录顾客的肤质检测、护理项目、产品用量、护理周期，适用于美容/护理类门店。
+      </p>
+    </div>
+    <div id="skinList"></div>
+  `;
+  if (!STORE.skinRecords.length) { $('#skinList').innerHTML = emptyState('🧴','暂无档案'); return; }
+  $('#skinList').innerHTML = STORE.skinRecords.map(r => {
+    const c = getCust(r.custId);
+    return `<div class="card" onclick="openSkinDrawer('${r.id}')">
+      <div class="row" style="box-shadow:none;padding:0;margin:0;">
+        <div class="avatar-sm">${c?.initial||'?'}</div>
+        <div class="body">
+          <div class="title">${c?.name||'?'}</div>
+          <div class="sub">${r.date} · ${r.type||'-'}</div>
+        </div>
+      </div>
+      <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:12px;color:var(--text-2);">
+        <div>肤质：${r.skin||'-'}</div>
+        <div>护理项目：${r.type||'-'}</div>
+        <div>使用产品：${r.product||'-'}</div>
+        <div>下次建议：${r.nextDate||'-'}</div>
+        ${r.note?`<div style="margin-top:6px;">备注：${r.note}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+window.openSkinDrawer = (id) => {
+  const isNew = !id;
+  const r = isNew ? { custId:STORE.customers[0]?.id, date:fmtDate(today), skin:'', type:'', product:'', nextDate:'', note:'' } : { ...STORE.skinRecords.find(x=>x.id===id) };
+  if (!STORE.customers.length) { toast('请先添加顾客'); return; }
+  openDrawer(isNew?'新建皮肤档案':'编辑档案', `
+    <div class="form-group"><label>顾客</label><select class="form-select" id="skCust">${STORE.customers.map(c=>`<option value="${c.id}" ${c.id===r.custId?'selected':''}>${c.name}</option>`).join('')}</select></div>
+    <div class="form-row">
+      <div class="form-group"><label>日期</label><input class="form-input" type="date" id="skDate" value="${r.date}"/></div>
+      <div class="form-group"><label>下次建议</label><input class="form-input" type="date" id="skNext" value="${r.nextDate||''}"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>肤质</label><select class="form-select" id="skSkin">${['干性','油性','混合','敏感','中性','成熟肌'].map(x=>`<option ${r.skin===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="form-group"><label>护理项目</label><input class="form-input" id="skType" value="${r.type||''}" placeholder="深层清洁 / 补水 / 美白"/></div>
+    </div>
+    <div class="form-group"><label>使用产品</label><input class="form-input" id="skProduct" value="${r.product||''}" placeholder="产品名 / 用量"/></div>
+    <div class="form-group"><label>备注</label><textarea class="form-textarea" id="skNote">${r.note||''}</textarea></div>
+  `, `
+    ${!isNew?'<button class="btn btn-danger" id="skDel">删除</button>':''}
+    <button class="btn btn-ghost" onclick="closeDrawer()">取消</button>
+    <button class="btn btn-primary" id="skSave">保存</button>
+  `);
+  $('#skSave').onclick = () => {
+    const obj = {
+      custId: $('#skCust').value, date: $('#skDate').value, nextDate: $('#skNext').value,
+      skin: $('#skSkin').value, type: $('#skType').value.trim(),
+      product: $('#skProduct').value.trim(), note: $('#skNote').value.trim(),
+    };
+    if (isNew) { obj.id = uid('sk'); STORE.skinRecords.push(obj); }
+    else Object.assign(STORE.skinRecords.find(x=>x.id===id), obj);
+    saveStore(STORE); toast('已保存'); closeDrawer(); renderSkin();
+  };
+  if (!isNew) $('#skDel').onclick = () => { if (!confirm('删除该档案？')) return; STORE.skinRecords = STORE.skinRecords.filter(x=>x.id!==id); saveStore(STORE); toast('已删除'); closeDrawer(); renderSkin(); };
+};
+
+/* ===========================================================
+ * 打卡送礼
+ * =========================================================== */
+function renderCheckin() {
+  $('.content').innerHTML = `
+    <div class="page-title">打卡送礼</div>
+    <div class="card" style="background:linear-gradient(135deg,#fff5e0,#fbe9e6);text-align:center;">
+      <div style="font-size:48px;">🎁</div>
+      <h3 style="margin:8px 0;">连续到店 7 次送护理 1 次</h3>
+      <p style="font-size:12px;color:var(--text-2);">顾客每次到店自动打卡，累计达 7 次赠送基础护理</p>
+    </div>
+    <div id="checkinList"></div>
+  `;
+  if (!STORE.checkin.length) { $('#checkinList').innerHTML = emptyState('🎁','暂无打卡记录','顾客到店消费后自动生成打卡'); return; }
+  $('#checkinList').innerHTML = STORE.checkin.map(c => {
+    const cust = getCust(c.custId);
+    const progress = Math.min(7, c.days||0);
+    const percent = (progress/7*100).toFixed(0);
+    return `<div class="card">
+      <div class="row" style="box-shadow:none;padding:0;margin:0;">
+        <div class="avatar-sm">${cust?.initial||'?'}</div>
+        <div class="body">
+          <div class="title">${cust?.name||'?'}</div>
+          <div class="sub">已到 <span class="text-rose" style="font-weight:700;">${c.days||0}</span> 次 · 上次 ${c.last}</div>
+        </div>
+        <span class="tag ${progress>=7?'gold':'confirm'}">${progress>=7?'可领礼物':'还差 '+(7-progress)+' 次'}</span>
+      </div>
+      <div class="progress" style="margin-top:10px;"><b style="width:${percent}%"></b></div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn btn-sm btn-primary" onclick="checkIn('${c.custId}')">到店打卡 +1</button>
+        <button class="btn btn-sm" onclick="awardGift('${c.custId}')">发放礼物</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+window.checkIn = (id) => {
+  const c = STORE.checkin.find(x=>x.custId===id);
+  if (c) { c.days++; c.last = fmtDate(today); saveStore(STORE); renderCheckin(); toast('打卡 +1 🎉'); }
+};
+window.awardGift = (id) => toast('已发放基础护理 1 次 ✓');
+
+/* ===========================================================
+ * 回访提醒（新增）
+ * =========================================================== */
+function renderRevisit() {
+  $('.content').innerHTML = `
+    <div class="page-title">回访提醒 <span class="meta" onclick="openRevisitDrawer()">+ 新建</span></div>
+    <div class="filter-bar">
+      <div class="filter ${revisitFilter==='all'?'active':''}" data-f="all">全部</div>
+      <div class="filter ${revisitFilter==='overdue'?'active':''}" data-f="overdue">已逾期</div>
+      <div class="filter ${revisitFilter==='today'?'active':''}" data-f="today">今日</div>
+      <div class="filter ${revisitFilter==='done'?'active':''}" data-f="done">已完成</div>
+    </div>
+    <div id="revisitList"></div>
+  `;
+  const refresh = () => {
+    let list = STORE.revisit.slice();
+    if (revisitFilter === 'overdue') list = list.filter(r => !r.done && new Date(r.date) < today);
+    else if (revisitFilter === 'today') list = list.filter(r => !r.done && r.date === fmtDate(today));
+    else if (revisitFilter === 'done') list = list.filter(r => r.done);
+    list.sort((a,b) => (a.done?1:0) - (b.done?1:0) || a.date.localeCompare(b.date));
+    if (!list.length) { $('#revisitList').innerHTML = emptyState('📞','暂无回访任务'); return; }
+    $('#revisitList').innerHTML = list.map(r => {
+      const c = getCust(r.custId);
+      const overdue = !r.done && new Date(r.date) < today;
+      return `<div class="row" style="${r.done?'opacity:.5;':''}">
+        <div class="avatar-sm">${c?.initial||'?'}</div>
+        <div class="body">
+          <div class="title">${c?.name||'?'} ${overdue?'<span class="tag danger">已逾期</span>':r.done?'<span class="tag done">已完成</span>':'<span class="tag confirm">待回访</span>'}</div>
+          <div class="sub">计划 ${r.date} ${r.note?'· '+r.note:''}</div>
+        </div>
+        ${!r.done ? `<button class="btn btn-sm btn-primary" onclick="markRevisitDone('${r.id}')">完成</button>` : ''}
+      </div>`;
+    }).join('');
+  };
+  refresh();
+  $$('.filter-bar .filter').forEach(f => f.onclick = () => {
+    revisitFilter = f.dataset.f;
+    $$('.filter-bar .filter').forEach(x => x.classList.toggle('active', x.dataset.f === revisitFilter));
+    refresh();
+  });
+}
+let revisitFilter = 'all';
+window.openRevisitDrawer = () => {
+  if (!STORE.customers.length) { toast('请先添加顾客'); return; }
+  openDrawer('新建回访', `
+    <div class="form-group"><label>顾客</label><select class="form-select" id="rvCust">${STORE.customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></div>
+    <div class="form-group"><label>计划日期</label><input class="form-input" type="date" id="rvDate" value="${fmtDate(new Date(today.getTime()+7*86400000))}"/></div>
+    <div class="form-group"><label>备注</label><textarea class="form-textarea" id="rvNote" placeholder="关心上次效果 / 推荐新品"></textarea></div>
+  `, `<button class="btn btn-ghost" onclick="closeDrawer()">取消</button><button class="btn btn-primary" id="rvSave">保存</button>`);
+  $('#rvSave').onclick = () => {
+    STORE.revisit.push({ id: uid('r'), custId: $('#rvCust').value, date: $('#rvDate').value, note: $('#rvNote').value.trim(), done: false });
+    saveStore(STORE); toast('已添加回访'); closeDrawer(); renderRevisit();
+  };
+};
+window.markRevisitDone = (id) => {
+  const r = STORE.revisit.find(x=>x.id===id); if (!r) return;
+  r.done = true; saveStore(STORE); toast('已完成 ✓'); renderRevisit();
+};
+
+/* ===========================================================
+ * 收银结算（新增）
+ * =========================================================== */
+function renderCashier() {
+  $('.content').innerHTML = `
+    <div class="page-title">收银结算</div>
+    <div class="card">
+      <div class="cash-display" id="cashDisplay">¥0.00<div class="small">实收金额</div></div>
+      <div class="form-row">
+        <div class="form-group"><label>顾客</label>
+          <select class="form-select" id="csCust">
+            <option value="">散客</option>
+            ${STORE.customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label>项目</label>
+          <select class="form-select" id="csSv">
+            ${STORE.services.map(s=>`<option value="${s.id}" data-p="${s.price}">${s.name} · ¥${s.price}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>实收</label><input class="form-input" type="number" id="csAmt" value="0" step="0.01"/></div>
+      <div class="form-group"><label>支付方式</label>
+        <div class="field-tags" id="csPay">
+          ${['cash','wechat','alipay','card','balance'].map(p=>`<span class="tag-chip ${p==='wechat'?'selected':''}" data-p="${p}">${({cash:'现金',wechat:'微信',alipay:'支付宝',card:'刷卡',balance:'储值'})[p]}</span>`).join('')}
+        </div>
+        <div id="scanBtnWrap" style="margin-top:8px;"></div>
+      </div>
+      <div class="form-group"><label>技师</label>
+        <select class="form-select" id="csStaff">
+          <option value="">未指派</option>
+          ${STORE.staff.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="cash-pad" id="cashPad">
+        <button class="cash-key" data-v="1">1</button><button class="cash-key" data-v="2">2</button><button class="cash-key" data-v="3">3</button>
+        <button class="cash-key" data-v="4">4</button><button class="cash-key" data-v="5">5</button><button class="cash-key" data-v="6">6</button>
+        <button class="cash-key" data-v="7">7</button><button class="cash-key" data-v="8">8</button><button class="cash-key" data-v="9">9</button>
+        <button class="cash-key op" data-v=".">.</button><button class="cash-key" data-v="0">0</button><button class="cash-key op" data-v="C">C</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:14px;font-size:15px;" id="csSubmit">确认结算</button>
+  `;
+  let pay = 'wechat';
+  const updateDisplay = () => {
+    const v = parseFloat($('#csAmt').value)||0;
+    $('#cashDisplay').innerHTML = `¥${v.toFixed(2)}<div class="small">实收金额</div>`;
+  };
+  function updateScanBtn() {
+    const wrap = $('#scanBtnWrap'); if (!wrap) return;
+    const amt = parseFloat($('#csAmt').value)||0;
+    const qr = STORE.payQRCodes || {};
+    if (pay === 'wechat' && qr.wechat) {
+      wrap.innerHTML = `<button class="btn btn-primary" style="width:100%;padding:12px;" onclick="showQR('wechat','微信收款','${amt}')">📱 弹出微信收款码</button>`;
+    } else if (pay === 'alipay' && qr.alipay) {
+      wrap.innerHTML = `<button class="btn btn-primary" style="width:100%;padding:12px;" onclick="showQR('alipay','支付宝收款','${amt}')">📱 弹出支付宝收款码</button>`;
+    } else if (pay === 'wechat' || pay === 'alipay') {
+      wrap.innerHTML = `<div style="font-size:11px;color:var(--text-3);">未上传${pay==='wechat'?'微信':'支付宝'}收款码，<a class="text-rose" onclick="goto('pay-qr')">去上传 ›</a></div>`;
+    } else {
+      wrap.innerHTML = '';
+    }
+  }
+  $('#csSv').onchange = () => { const p = $('#csSv').selectedOptions[0]?.dataset.p; if (p) { $('#csAmt').value = p; updateDisplay(); updateScanBtn(); } };
+  $('#csAmt').oninput = () => { updateDisplay(); updateScanBtn(); };
+  $$('#csPay .tag-chip').forEach(t => t.onclick = () => {
+    pay = t.dataset.p;
+    $$('#csPay .tag-chip').forEach(x => x.classList.toggle('selected', x.dataset.p === pay));
+    updateScanBtn();
+  });
+  $$('#cashPad .cash-key').forEach(k => k.onclick = () => {
+    const v = k.dataset.v;
+    let cur = $('#csAmt').value;
+    if (v === 'C') cur = '0';
+    else if (cur === '0') cur = v;
+    else cur += v;
+    $('#csAmt').value = cur; updateDisplay(); updateScanBtn();
+  });
+  updateDisplay();
+  updateScanBtn();
+  $('#csSubmit').onclick = () => {
+    const amt = parseFloat($('#csAmt').value)||0;
+    if (amt <= 0) { toast('请输入实收金额'); return; }
+    const custId = $('#csCust').value;
+    if (custId && pay === 'balance') {
+      const c = getCust(custId);
+      if (amt > (c.balance||0)) { toast('储值余额不足'); return; }
+      c.balance = (c.balance||0) - amt;
+    }
+    if (custId) {
+      const c = getCust(custId);
+      c.total = (c.total||0) + amt;
+      c.points = (c.points||0) + Math.floor(amt/STORE.settings.pointsRate);
+    }
+    const staffId = $('#csStaff').value;
+    if (staffId) {
+      // 自动生成提成
+      const rate = STORE.settings.commissionRate / 100;
+      STORE.commissions.push({
+        id: uid('cm'), staffId, custId: custId||'',
+        amount: amt, commission: Math.round(amt * rate),
+        date: fmtDate(today), time: fmtHM(new Date()), pay
+      });
+    }
+    STORE.appointments.push({
+      id: uid('a'), custId: custId||'',
+      serviceId: $('#csSv').value || '',
+      staffId: staffId,
+      date: fmtDate(today), time: fmtHM(new Date()),
+      duration: 60, status: 'done', note: `收银 ¥${amt} (${pay})`
+    });
+    saveStore(STORE);
+    toast(`结算成功 ¥${amt.toFixed(2)}`);
+    setTimeout(() => goto('home'), 800);
+  };
+}
+
+/* ===========================================================
+ * 收款二维码（新增）
+ * =========================================================== */
+function renderPayQR() {
+  const qr = STORE.payQRCodes || { wechat:'', alipay:'', personal:'' };
+  const types = [
+    { key:'wechat', name:'微信收款码', icon:'💚', color:'#1aad19', tip:'顾客用微信扫码支付' },
+    { key:'alipay', name:'支付宝收款码', icon:'💙', color:'#1677ff', tip:'顾客用支付宝扫码支付' },
+    { key:'personal', name:'个人收款码', icon:'💛', color:'#fa8c16', tip:'微信/支付宝通用个人码' },
+  ];
+  $('.content').innerHTML = `
+    <div class="page-title">收款二维码</div>
+    <div class="card" style="background:linear-gradient(135deg,#e8f3ec,#fdf3f1);">
+      <h4 style="font-size:14px;margin-bottom:6px;">📱 收款码说明</h4>
+      <p style="font-size:12px;color:var(--text-2);line-height:1.6;">
+        上传你自己的微信 / 支付宝收款二维码图片，保存在本地。<br>
+        在「收银结算」时选中对应支付方式，可一键弹出大图给顾客扫码，无需切换 App。<br>
+        图片仅保存在本机浏览器，不会上传任何服务器。
+      </p>
+    </div>
+    ${types.map(t => {
+      const img = qr[t.key];
+      return `<div class="card" style="text-align:center;padding:18px;">
+        <div style="display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:10px;">
+          <span style="font-size:20px;">${t.icon}</span>
+          <span style="font-weight:700;font-size:14px;">${t.name}</span>
+        </div>
+        <div style="width:200px;height:200px;margin:0 auto 14px;border-radius:12px;background:var(--pink-50);display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px dashed var(--border);">
+          ${img ? `<img src="${img}" style="width:100%;height:100%;object-fit:contain;" onclick="showQR('${t.key}', '${t.name}')"/>` : `<div style="color:var(--text-3);font-size:12px;text-align:center;">未上传<br>${t.tip}</div>`}
+        </div>
+        ${img ? `
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" onclick="showQR('${t.key}', '${t.name}')">查看大图</button>
+            <button class="btn btn-sm" onclick="uploadQR('${t.key}')">更换图片</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteQR('${t.key}')">删除</button>
+          </div>
+        ` : `<button class="btn btn-primary" onclick="uploadQR('${t.key}')">上传 ${t.name}</button>`}
+      </div>`;
+    }).join('')}
+    <div class="card">
+      <h4 style="font-size:14px;margin-bottom:8px;">💡 如何获取收款码</h4>
+      <ul style="font-size:12px;color:var(--text-2);padding-left:18px;line-height:1.8;">
+        <li><b>微信</b>：微信 → 我 → 服务 → 收付款 → 二维码收款 → 保存二维码到相册</li>
+        <li><b>支付宝</b>：支付宝 → 首页 收款 → 保存二维码到相册</li>
+        <li>保存后点击上方「上传」按钮，从相册选择即可</li>
+        <li>建议上传前裁剪为正方形，扫描识别效果更好</li>
+      </ul>
+    </div>
+  `;
+}
+
+window.uploadQR = (key) => {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 2*1024*1024) { toast('图片不能超过 2MB'); return; }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      if (!STORE.payQRCodes) STORE.payQRCodes = { wechat:'', alipay:'', personal:'' };
+      STORE.payQRCodes[key] = ev.target.result;
+      saveStore(STORE);
+      toast('收款码已保存');
+      renderPayQR();
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
+};
+
+window.deleteQR = (key) => {
+  if (!confirm('确定删除该收款码？')) return;
+  if (STORE.payQRCodes) STORE.payQRCodes[key] = '';
+  saveStore(STORE); toast('已删除'); renderPayQR();
+};
+
+window.showQR = (key, name, amount) => {
+  const img = STORE.payQRCodes?.[key];
+  if (!img) { toast('请先上传收款码'); return; }
+  const amountText = amount ? `<div style="font-size:28px;font-weight:700;color:var(--rose-500);margin-bottom:10px;">¥${parseFloat(amount).toFixed(2)}</div>` : '';
+  const colors = { wechat:'#1aad19', alipay:'#1677ff', personal:'#fa8c16' };
+  const c = colors[key] || '#b9584f';
+  openDrawer(name || '收款码', `
+    <div style="text-align:center;padding:20px 0;">
+      ${amountText}
+      <div style="display:inline-block;padding:14px;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.1);">
+        <img src="${img}" style="width:260px;height:260px;object-fit:contain;display:block;" />
+      </div>
+      <div style="margin-top:14px;font-size:14px;color:var(--text-2);">请顾客使用 <b style="color:${c};">${name||''}</b> 扫码支付${amount?` ¥${parseFloat(amount).toFixed(2)}`:''}</div>
+      <div style="margin-top:6px;font-size:12px;color:var(--text-3);">收款到账后点击下方「已收款」</div>
+    </div>
+  `, `<button class="btn btn-ghost" onclick="closeDrawer()">关闭</button><button class="btn btn-primary" onclick="closeDrawer();toast('已确认收款 ✓');">已收款</button>`);
+};
+
+
+/* ===========================================================
+ * 充值套餐（新增）
+ * =========================================================== */
+function renderPackages() {
+  $('.content').innerHTML = `
+    <div class="page-title">充值套餐 <span class="meta" onclick="openPackageDrawer()">+ 新建</span></div>
+    <div id="pkgList"></div>
+  `;
+  if (!STORE.packages.length) { $('#pkgList').innerHTML = emptyState('🎫','暂无套餐','点击右上角 + 创建充值套餐'); return; }
+  $('#pkgList').innerHTML = STORE.packages.map(p => `
+    <div class="package-card" onclick="openPackageDrawer('${p.id}')">
+      <div class="title">${p.name}</div>
+      <div class="price">¥${p.price} <span style="font-size:13px;color:var(--text-3);">/ 充值</span></div>
+      <div class="meta">到账 ¥${p.balance}${p.gift?` · 赠 ¥${p.gift}`:''} · ${p.note||''}</div>
+    </div>
+  `).join('');
+}
+window.openPackageDrawer = (id) => {
+  const isNew = !id;
+  const p = isNew ? { name:'', price:500, balance:500, gift:50, note:'' } : { ...STORE.packages.find(x=>x.id===id) };
+  openDrawer(isNew?'新建套餐':'编辑套餐', `
+    <div class="form-group"><label>套餐名称</label><input class="form-input" id="pkName" value="${p.name}" placeholder="500 元护理套餐"/></div>
+    <div class="form-row-3">
+      <div class="form-group"><label>售价 ¥</label><input class="form-input" type="number" id="pkPrice" value="${p.price}"/></div>
+      <div class="form-group"><label>到账 ¥</label><input class="form-input" type="number" id="pkBal" value="${p.balance}"/></div>
+      <div class="form-group"><label>赠送 ¥</label><input class="form-input" type="number" id="pkGift" value="${p.gift}"/></div>
+    </div>
+    <div class="form-group"><label>说明</label><input class="form-input" id="pkNote" value="${p.note||''}" placeholder="赠基础护理 1 次"/></div>
+  `, `${!isNew?'<button class="btn btn-danger" id="pkDel">删除</button>':''}<button class="btn btn-ghost" onclick="closeDrawer()">取消</button><button class="btn btn-primary" id="pkSave">保存</button>`);
+  $('#pkSave').onclick = () => {
+    const obj = {
+      name: $('#pkName').value.trim()||'套餐',
+      price: parseFloat($('#pkPrice').value)||0,
+      balance: parseFloat($('#pkBal').value)||0,
+      gift: parseFloat($('#pkGift').value)||0,
+      note: $('#pkNote').value.trim(),
+    };
+    if (isNew) { obj.id = uid('pk'); STORE.packages.push(obj); }
+    else Object.assign(STORE.packages.find(x=>x.id===id), obj);
+    saveStore(STORE); toast('已保存'); closeDrawer(); renderPackages();
+  };
+  if (!isNew) $('#pkDel').onclick = () => { if (!confirm('删除该套餐？')) return; STORE.packages = STORE.packages.filter(x=>x.id!==id); saveStore(STORE); toast('已删除'); closeDrawer(); renderPackages(); };
+};
+
+/* ===========================================================
+ * 优惠券（新增）
+ * =========================================================== */
+function renderCoupons() {
+  $('.content').innerHTML = `
+    <div class="page-title">优惠券 <span class="meta" onclick="openCouponDrawer()">+ 新建</span></div>
+    <div id="cpList"></div>
+  `;
+  if (!STORE.coupons.length) { $('#cpList').innerHTML = emptyState('🏷️','暂无优惠券'); return; }
+  $('#cpList').innerHTML = STORE.coupons.map(c => `
+    <div class="coupon ${c.used?'used':''}" onclick="openCouponDrawer('${c.id}')">
+      <div class="left">
+        <div class="amount">${c.type==='cash'?'¥'+c.value:c.value+'折'}</div>
+        <div class="unit">${c.type==='cash'?'现金券':'折扣券'}</div>
+      </div>
+      <div class="right">
+        <div class="name">${c.name}</div>
+        <div class="desc">${c.desc||''}</div>
+        <div class="desc">有效期至 ${c.expire}${c.used?' · 已使用':''}</div>
+      </div>
+    </div>
+  `).join('');
+}
+window.openCouponDrawer = (id) => {
+  const isNew = !id;
+  const c = isNew ? { name:'', type:'cash', value:50, desc:'', expire:fmtDate(new Date(today.getTime()+30*86400000)), used:false, custId:'' } : { ...STORE.coupons.find(x=>x.id===id) };
+  openDrawer(isNew?'新建优惠券':'编辑优惠券', `
+    <div class="form-group"><label>名称</label><input class="form-input" id="cpName" value="${c.name}" placeholder="新客立减券"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>类型</label><select class="form-select" id="cpType"><option value="cash" ${c.type==='cash'?'selected':''}>现金券</option><option value="discount" ${c.type==='discount'?'selected':''}>折扣券</option></select></div>
+      <div class="form-group"><label>面额 / 折扣</label><input class="form-input" type="number" id="cpValue" value="${c.value}"/></div>
+    </div>
+    <div class="form-group"><label>关联顾客</label><select class="form-select" id="cpCust"><option value="">通用</option>${STORE.customers.map(x=>`<option value="${x.id}" ${c.custId===x.id?'selected':''}>${x.name}</option>`).join('')}</select></div>
+    <div class="form-group"><label>有效期</label><input class="form-input" type="date" id="cpExpire" value="${c.expire}"/></div>
+    <div class="form-group"><label>说明</label><input class="form-input" id="cpDesc" value="${c.desc||''}"/></div>
+    <div class="form-group"><label>状态</label><div class="field-tags" id="cpUsed"><span class="tag-chip ${!c.used?'selected':''}" data-u="0">未使用</span><span class="tag-chip ${c.used?'selected':''}" data-u="1">已核销</span></div></div>
+  `, `${!isNew?'<button class="btn btn-danger" id="cpDel">删除</button>':''}<button class="btn btn-ghost" onclick="closeDrawer()">取消</button><button class="btn btn-primary" id="cpSave">保存</button>`);
+  let used = !!c.used;
+  $$('#cpUsed .tag-chip').forEach(t => t.onclick = () => { used = t.dataset.u === '1'; $$('#cpUsed .tag-chip').forEach(x => x.classList.toggle('selected', (x.dataset.u==='1')===used)); });
+  $('#cpSave').onclick = () => {
+    const obj = {
+      name: $('#cpName').value.trim()||'优惠券',
+      type: $('#cpType').value,
+      value: parseFloat($('#cpValue').value)||0,
+      custId: $('#cpCust').value,
+      expire: $('#cpExpire').value,
+      desc: $('#cpDesc').value.trim(),
+      used,
+    };
+    if (isNew) { obj.id = uid('cp'); STORE.coupons.push(obj); }
+    else Object.assign(STORE.coupons.find(x=>x.id===id), obj);
+    saveStore(STORE); toast('已保存'); closeDrawer(); renderCoupons();
+  };
+  if (!isNew) $('#cpDel').onclick = () => { if (!confirm('删除该优惠券？')) return; STORE.coupons = STORE.coupons.filter(x=>x.id!==id); saveStore(STORE); toast('已删除'); closeDrawer(); renderCoupons(); };
+};
+
+/* ===========================================================
+ * 库存耗材（新增）
+ * =========================================================== */
+function renderInventory() {
+  $('.content').innerHTML = `
+    <div class="page-title">库存耗材 <span class="meta" onclick="openProductDrawer()">+ 新增</span></div>
+    <div class="search-box"><span class="ico">🔍</span><input id="invSearch" placeholder="搜索产品名 / 分类" /></div>
+    <div id="invList"></div>
+  `;
+  const refresh = () => {
+    const k = ($('#invSearch').value||'').toLowerCase();
+    const list = STORE.products.filter(p => !k || p.name.toLowerCase().includes(k) || (p.category||'').toLowerCase().includes(k));
+    if (!list.length) { $('#invList').innerHTML = emptyState('📦','暂无耗材','点击右上角 + 添加'); return; }
+    $('#invList').innerHTML = list.map(p => {
+      const threshold = p.threshold || STORE.settings.lowStockThreshold;
+      const level = p.stock <= threshold ? 'low' : p.stock <= threshold*2 ? 'mid' : 'high';
+      const ratio = Math.min(100, p.stock / Math.max(threshold*3, 10) * 100);
+      return `<div class="card" onclick="openProductDrawer('${p.id}')">
+        <div class="row" style="box-shadow:none;padding:0;margin:0;">
+          <div class="avatar-sm" style="background:linear-gradient(135deg,#fbe9e6,#d99a8e)">${p.name[0]||'?'}</div>
+          <div class="body">
+            <div class="title">${p.name} ${p.stock<=threshold?'<span class="tag danger">库存不足</span>':''}</div>
+            <div class="sub">${p.category||'未分类'} · ¥${p.price||0}/${p.unit||'件'}</div>
+          </div>
+          <div class="text-rose" style="font-weight:700;font-size:18px;">${p.stock}</div>
+        </div>
+        <div class="stock-bar">
+          <div class="level ${level}"><i style="width:${ratio}%;"></i></div>
+          <span class="num">${p.stock} ${p.unit||''}</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="btn btn-sm btn-primary" onclick="stockIn('${p.id}');event.stopPropagation();">入库 +</button>
+          <button class="btn btn-sm" onclick="stockOut('${p.id}');event.stopPropagation();">出库 -</button>
+        </div>
+      </div>`;
+    }).join('');
+  };
+  refresh();
+  $('#invSearch').oninput = refresh;
+}
+window.openProductDrawer = (id) => {
+  const isNew = !id;
+  const p = isNew ? { name:'', category:'', price:0, stock:0, unit:'件', threshold:5, supplier:'' } : { ...STORE.products.find(x=>x.id===id) };
+  openDrawer(isNew?'新增耗材':'编辑耗材', `
+    <div class="form-group"><label>名称</label><input class="form-input" id="pdName" value="${p.name}" placeholder="甲油胶 / 卸甲水 / 棉片"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>分类</label><input class="form-input" id="pdCat" value="${p.category||''}" placeholder="甲油类 / 工具类"/></div>
+      <div class="form-group"><label>单位</label><input class="form-input" id="pdUnit" value="${p.unit||'件'}"/></div>
+    </div>
+    <div class="form-row-3">
+      <div class="form-group"><label>单价 ¥</label><input class="form-input" type="number" id="pdPrice" value="${p.price||0}"/></div>
+      <div class="form-group"><label>库存</label><input class="form-input" type="number" id="pdStock" value="${p.stock||0}"/></div>
+      <div class="form-group"><label>预警值</label><input class="form-input" type="number" id="pdThreshold" value="${p.threshold||5}"/></div>
+    </div>
+    <div class="form-group"><label>供应商</label><input class="form-input" id="pdSupplier" value="${p.supplier||''}"/></div>
+  `, `${!isNew?'<button class="btn btn-danger" id="pdDel">删除</button>':''}<button class="btn btn-ghost" onclick="closeDrawer()">取消</button><button class="btn btn-primary" id="pdSave">保存</button>`);
+  $('#pdSave').onclick = () => {
+    const obj = {
+      name: $('#pdName').value.trim(),
+      category: $('#pdCat').value.trim(),
+      unit: $('#pdUnit').value.trim()||'件',
+      price: parseFloat($('#pdPrice').value)||0,
+      stock: parseFloat($('#pdStock').value)||0,
+      threshold: parseFloat($('#pdThreshold').value)||5,
+      supplier: $('#pdSupplier').value.trim(),
+    };
+    if (!obj.name) { toast('请输入名称'); return; }
+    if (isNew) { obj.id = uid('p'); STORE.products.push(obj); }
+    else Object.assign(STORE.products.find(x=>x.id===id), obj);
+    saveStore(STORE); toast('已保存'); closeDrawer(); renderInventory();
+  };
+  if (!isNew) $('#pdDel').onclick = () => { if (!confirm('删除该耗材？')) return; STORE.products = STORE.products.filter(x=>x.id!==id); saveStore(STORE); toast('已删除'); closeDrawer(); renderInventory(); };
+};
+window.stockIn = (id) => {
+  const p = STORE.products.find(x=>x.id===id); if (!p) return;
+  const n = prompt(`为「${p.name}」入库数量（${p.unit||'件'}）：`, '10');
+  if (n === null) return;
+  const num = parseFloat(n); if (isNaN(num) || num <= 0) { toast('请输入有效数量'); return; }
+  p.stock += num; saveStore(STORE); toast(`已入库 +${num}`); renderInventory();
+};
+window.stockOut = (id) => {
+  const p = STORE.products.find(x=>x.id===id); if (!p) return;
+  const n = prompt(`「${p.name}」出库数量（${p.unit||'件'}）：`, '1');
+  if (n === null) return;
+  const num = parseFloat(n); if (isNaN(num) || num <= 0) { toast('请输入有效数量'); return; }
+  if (num > p.stock) { toast('库存不足'); return; }
+  p.stock -= num; saveStore(STORE); toast(`已出库 -${num}`); renderInventory();
+};
+
+/* ===========================================================
+ * 技师业绩 + 提成
+ * =========================================================== */
+function renderStaff() {
+  $('.content').innerHTML = `<div class="page-title">技师业绩 <span class="meta" onclick="openStaffDrawer()">+ 添加技师</span></div>`;
+  if (!STORE.staff.length) { $('.content').innerHTML += emptyState('👩‍🔧','尚未添加技师','点击右上角 + 添加'); return; }
+  const monthCommissions = STORE.commissions.filter(c => c.date.startsWith(today.toISOString().slice(0,7)));
+  $('.content').innerHTML += STORE.staff.map(s => {
+    const appts = STORE.appointments.filter(a => a.staffId === s.id);
+    const done = appts.filter(a => a.status === 'done');
+    const revenue = done.reduce((sum,a)=> sum + (getService(a.serviceId)?.price||0), 0);
+    const myCommissions = monthCommissions.filter(c => c.staffId === s.id);
+    const commissionTotal = myCommissions.reduce((sum,c)=> sum + c.commission, 0);
+    const target = s.target || 10000;
+    const progress = Math.min(100, revenue/target*100);
+    return `<div class="commission-card">
+      <div class="head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="avatar-sm avatar-lg" style="background:${s.color}">${s.short}</div>
+          <div>
+            <div class="name">${s.name}</div>
+            <div class="sub" style="font-size:12px;color:var(--text-2);">${s.role||'技师'} · ${s.phone||''}</div>
+          </div>
+        </div>
+        <button class="btn btn-sm" onclick="openStaffDrawer('${s.id}')">编辑</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center;margin-top:10px;">
+        <div><div class="text-3" style="font-size:11px;">完成单数</div><div style="font-weight:700;color:var(--rose-500);font-size:18px;">${done.length}</div></div>
+        <div><div class="text-3" style="font-size:11px;">营收</div><div style="font-weight:700;color:var(--gold-500);font-size:18px;">¥${revenue}</div></div>
+        <div><div class="text-3" style="font-size:11px;">本月提成</div><div style="font-weight:700;color:var(--gold-500);font-size:18px;">¥${commissionTotal}</div></div>
+      </div>
+      <div class="commission-bar"><span class="label">业绩目标</span><div class="bar"><i style="width:${progress}%;"></i></div><span class="val">¥${revenue}/${target}</span></div>
+    </div>`;
+  }).join('');
+}
+window.openStaffDrawer = (id) => {
+  const isNew = !id;
+  const s = isNew ? { name:'', short:'', role:'技师', phone:'', color:'#e9b8af', target:10000, commissionRate:30 } : { ...STORE.staff.find(x=>x.id===id) };
+  const colors = ['#e9b8af','#f0d8a8','#c89a55','#b9584f','#a8c8e9','#c8b8e9','#b8e9c8'];
+  openDrawer(isNew?'添加技师':'编辑技师', `
+    <div class="form-row">
+      <div class="form-group"><label>姓名</label><input class="form-input" id="stName" value="${s.name}"/></div>
+      <div class="form-group"><label>简称</label><input class="form-input" id="stShort" value="${s.short}" placeholder="1 个字"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>角色</label><input class="form-input" id="stRole" value="${s.role||'技师'}" placeholder="高级技师 / 美睫师"/></div>
+      <div class="form-group"><label>电话</label><input class="form-input" id="stPhone" value="${s.phone||''}" type="tel"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>月度目标 ¥</label><input class="form-input" type="number" id="stTarget" value="${s.target||10000}"/></div>
+      <div class="form-group"><label>提成 %</label><input class="form-input" type="number" id="stRate" value="${s.commissionRate||30}"/></div>
+    </div>
+    <div class="form-group"><label>头像色</label><div class="field-tags" id="stColor">${colors.map(c=>`<span class="tag-chip ${s.color===c?'selected':''}" data-c="${c}" style="background:${c};${s.color===c?'color:#fff;':''}"></span>`).join('')}</div></div>
+  `, `${!isNew?'<button class="btn btn-danger" id="stDel">删除</button>':''}<button class="btn btn-ghost" onclick="closeDrawer()">取消</button><button class="btn btn-primary" id="stSave">保存</button>`);
+  let color = s.color;
+  $$('#stColor .tag-chip').forEach(t => t.onclick = () => { color = t.dataset.c; $$('#stColor .tag-chip').forEach(x => x.classList.toggle('selected', x.dataset.c === color)); });
+  $('#stSave').onclick = () => {
+    const name = $('#stName').value.trim();
+    if (!name) { toast('请输入姓名'); return; }
+    const obj = {
+      name,
+      short: $('#stShort').value.trim() || name.slice(0,1),
+      role: $('#stRole').value.trim() || '技师',
+      phone: $('#stPhone').value.trim(),
+      target: parseFloat($('#stTarget').value)||10000,
+      commissionRate: parseFloat($('#stRate').value)||30,
+      color,
+    };
+    if (isNew) { obj.id = uid('s'); STORE.staff.push(obj); }
+    else Object.assign(STORE.staff.find(x=>x.id===id), obj);
+    saveStore(STORE); toast('已保存'); closeDrawer(); renderStaff();
+  };
+  if (!isNew) $('#stDel').onclick = () => { if (!confirm('删除该技师？相关预约与排班会保留')) return; STORE.staff = STORE.staff.filter(x=>x.id!==id); saveStore(STORE); toast('已删除'); closeDrawer(); renderStaff(); };
+};
+
+/* ===========================================================
+ * 服务项目
+ * =========================================================== */
+function renderServices() {
+  $('.content').innerHTML = `<div class="page-title">服务项目 <span class="meta" onclick="openServiceDrawer()">+ 新增</span></div><div id="svList"></div>`;
+  if (!STORE.services.length) { $('#svList').innerHTML = emptyState('✂️','暂无项目','点击右上角 + 添加'); return; }
+  $('#svList').innerHTML = STORE.services.map(s => {
+    const used = STORE.appointments.filter(a=>a.serviceId===s.id).length;
+    return `<div class="row" onclick="openServiceDrawer('${s.id}')">
+      <div class="avatar-sm" style="background:linear-gradient(135deg,#fbe9e6,#d99a8e)">${s.name[0]||'?'}</div>
+      <div class="body">
+        <div class="title">${s.name}</div>
+        <div class="sub">${s.duration||60} 分钟 · 已预约 ${used} 次</div>
+      </div>
+      <div class="text-rose" style="font-weight:700;font-size:18px;">¥${s.price}</div>
+    </div>`;
+  }).join('');
+}
+window.openServiceDrawer = (id) => {
+  const isNew = !id;
+  const s = isNew ? { name:'', price:0, duration:60, category:'' } : { ...STORE.services.find(x=>x.id===id) };
+  openDrawer(isNew?'新增服务':'编辑服务', `
+    <div class="form-group"><label>名称</label><input class="form-input" id="svName" value="${s.name}" placeholder="日式光疗甲 / 单眼睫种植"/></div>
+    <div class="form-row-3">
+      <div class="form-group"><label>价格 ¥</label><input class="form-input" type="number" id="svPrice" value="${s.price}"/></div>
+      <div class="form-group"><label>时长(分)</label><input class="form-input" type="number" id="svDur" value="${s.duration||60}"/></div>
+      <div class="form-group"><label>分类</label><input class="form-input" id="svCat" value="${s.category||''}" placeholder="美甲/美睫"/></div>
+    </div>
+  `, `${!isNew?'<button class="btn btn-danger" id="svDel">删除</button>':''}<button class="btn btn-ghost" onclick="closeDrawer()">取消</button><button class="btn btn-primary" id="svSave">保存</button>`);
+  $('#svSave').onclick = () => {
+    const obj = {
+      name: $('#svName').value.trim(),
+      price: parseFloat($('#svPrice').value)||0,
+      duration: parseInt($('#svDur').value)||60,
+      category: $('#svCat').value.trim(),
+    };
+    if (!obj.name) { toast('请输入名称'); return; }
+    if (isNew) STORE.services.push({ id: uid('sv'), ...obj });
+    else Object.assign(STORE.services.find(x=>x.id===id), obj);
+    saveStore(STORE); toast('已保存'); closeDrawer(); renderServices();
+  };
+  if (!isNew) $('#svDel').onclick = () => { if (!confirm('删除此服务？')) return; STORE.services = STORE.services.filter(x=>x.id!==id); saveStore(STORE); toast('已删除'); closeDrawer(); renderServices(); };
+};
+
+/* ===========================================================
+ * 数据分析
+ * =========================================================== */
+function renderAnalytics() {
+  const monthData = STORE.appointments.filter(a => a.date.startsWith(today.toISOString().slice(0,7)) && a.status === 'done');
+  const monthRev = monthData.reduce((sum,a)=>sum + (getService(a.serviceId)?.price||0), 0);
+  const buckets = Array(6).fill(0);
+  monthData.forEach(a => { const d = new Date(a.date).getDate(); const idx = Math.floor((d-1)/5); if (idx >= 0 && idx < 6) buckets[idx] += (getService(a.serviceId)?.price||0); });
+  const max = Math.max(...buckets, 1);
+  const totalRev = STORE.appointments.filter(a=>a.status==='done').reduce((s,a)=> s + (getService(a.serviceId)?.price||0), 0);
+  $('.content').innerHTML = `
+    <div class="page-title">数据分析</div>
+    <div class="section">
+      <div class="section-title">本月营收趋势 <span class="more">${today.toISOString().slice(0,7)}</span></div>
+      <div class="card">
+        ${buckets.every(v=>v===0) ? '<div class="empty" style="padding:20px;">暂无数据</div>' : `<div style="display:flex;align-items:flex-end;justify-content:space-around;height:160px;gap:6px;">
+          ${buckets.map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div style="font-size:11px;color:var(--text-2);">${v?'¥'+v:''}</div>
+            <div style="width:80%;background:linear-gradient(180deg,var(--rose-500),var(--pink-300));height:${Math.max(4, v/max*120)}px;border-radius:6px 6px 0 0;"></div>
+            <div style="font-size:10px;color:var(--text-3);">${i*5+1}日</div>
+          </div>`).join('')}
+        </div>`}
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="stat-card"><div class="label">月营收</div><div class="value">¥${monthRev}</div></div>
+      <div class="stat-card gold"><div class="label">累计营收</div><div class="value">¥${totalRev}</div></div>
+      <div class="stat-card green"><div class="label">月订单</div><div class="value">${monthData.length}</div></div>
+      <div class="stat-card rose"><div class="label">客单价</div><div class="value">¥${monthData.length?Math.round(monthRev/monthData.length):0}</div></div>
+    </div>
+    <div class="section">
+      <div class="section-title">服务热度</div>
+      <div class="card" style="padding:14px;">
+        ${STORE.services.length ? STORE.services.map(s => {
+          const cnt = monthData.filter(a => a.serviceId === s.id).length;
+          const maxCnt = Math.max(...STORE.services.map(x => monthData.filter(a=>a.serviceId===x.id).length), 1);
+          return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border);">
+            <div class="avatar-sm" style="background:linear-gradient(135deg,#fbe9e6,#d99a8e)">${s.name[0]||'?'}</div>
+            <div class="flex-1">
+              <div style="font-size:13px;font-weight:600;">${s.name}</div>
+              <div class="progress" style="height:4px;margin-top:4px;"><b style="width:${maxCnt?cnt/maxCnt*100:0}%;"></b></div>
+            </div>
+            <div style="font-weight:700;color:var(--rose-500);">${cnt} 单</div>
+          </div>`;
+        }).join('') : '<div class="empty">暂无服务项目</div>'}
+      </div>
+    </div>
+  `;
+}
+
+/* ===========================================================
+ * 设置
+ * =========================================================== */
+function renderSettings() {
+  const s = STORE.settings;
+  $('.content').innerHTML = `
+    <div class="page-title">设置</div>
+    <div class="form-card">
+      <h4 style="font-size:14px;margin-bottom:10px;">🏪 门店信息</h4>
+      <div class="form-group"><label>门店名称</label><input class="form-input" id="setName" value="${STORE.store.name||''}"/></div>
+      <div class="form-row">
+        <div class="form-group"><label>店主</label><input class="form-input" id="setOwner" value="${STORE.store.owner||''}"/></div>
+        <div class="form-group"><label>电话</label><input class="form-input" id="setPhone" value="${STORE.store.phone||''}" type="tel"/></div>
+      </div>
+      <div class="form-group"><label>门店地址</label><input class="form-input" id="setAddr" value="${s.storeAddr||''}"/></div>
+      <button class="btn btn-primary" style="width:100%;" id="saveStore">保存门店信息</button>
+    </div>
+    <div class="form-card">
+      <h4 style="font-size:14px;margin-bottom:10px;">⏰ 营业 / 规则</h4>
+      <div class="form-row">
+        <div class="form-group"><label>开门</label><input class="form-input" type="time" id="setOpen" value="${s.openTime}"/></div>
+        <div class="form-group"><label>关门</label><input class="form-input" type="time" id="setClose" value="${s.closeTime}"/></div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group"><label>提醒前(分)</label><input class="form-input" type="number" id="setRemind" value="${s.remindBefore}"/></div>
+        <div class="form-group"><label>积分率</label><input class="form-input" type="number" id="setPts" value="${s.pointsRate}"/></div>
+        <div class="form-group"><label>回访(天)</label><input class="form-input" type="number" id="setRevisit" value="${s.revisitDays}"/></div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group"><label>提成 %</label><input class="form-input" type="number" id="setCommission" value="${s.commissionRate}"/></div>
+        <div class="form-group"><label>库存预警</label><input class="form-input" type="number" id="setLow" value="${s.lowStockThreshold}"/></div>
+        <div class="form-group"></div>
+      </div>
+      <div class="form-group"><label>会员等级（逗号分隔）</label><input class="form-input" id="setLevels" value="${(s.cardLevels||[]).join(',')}"/></div>
+      <button class="btn btn-primary" style="width:100%;" id="saveRules">保存规则</button>
+    </div>
+    <div class="form-card">
+      <h4 style="font-size:14px;margin-bottom:10px;">💾 数据管理</h4>
+      <button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="exportData()">导出全部数据</button>
+      <button class="btn" style="width:100%;margin-bottom:8px;" onclick="document.getElementById('impFile').click()">导入数据</button>
+      <input type="file" id="impFile" accept="application/json" style="display:none;" />
+      <button class="btn btn-danger" style="width:100%;" onclick="resetData()">清空全部数据</button>
+    </div>
+    <div class="form-card">
+      <h4 style="font-size:14px;margin-bottom:10px;">📱 添加到主屏幕</h4>
+      <p style="font-size:12px;color:var(--text-2);line-height:1.6;">
+        iOS Safari：底部分享 →「添加到主屏幕」<br>
+        Android Chrome：右上菜单 →「添加到主屏幕」<br>
+        微信内：点击右上 ⋯ → 收藏 / 浮窗，方便随时打开
+      </p>
+    </div>
+    <div style="text-align:center;color:var(--text-3);font-size:12px;padding:20px 0;">
+      美业工作台 · 通用模板版 v2.0
+    </div>
+  `;
+  $('#saveStore').onclick = () => {
+    STORE.store = { name: $('#setName').value, owner: $('#setOwner').value, phone: $('#setPhone').value };
+    STORE.settings.storeAddr = $('#setAddr').value;
+    saveStore(STORE); updateBrand(); toast('门店信息已保存');
+  };
+  $('#saveRules').onclick = () => {
+    STORE.settings.openTime = $('#setOpen').value;
+    STORE.settings.closeTime = $('#setClose').value;
+    STORE.settings.remindBefore = parseFloat($('#setRemind').value)||30;
+    STORE.settings.pointsRate = parseFloat($('#setPts').value)||10;
+    STORE.settings.revisitDays = parseFloat($('#setRevisit').value)||30;
+    STORE.settings.commissionRate = parseFloat($('#setCommission').value)||30;
+    STORE.settings.lowStockThreshold = parseFloat($('#setLow').value)||5;
+    STORE.settings.cardLevels = $('#setLevels').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+    saveStore(STORE); toast('规则已保存');
+  };
+  $('#impFile').onchange = (e) => {
+    const f = e.target.files[0]; const reader = new FileReader();
+    reader.onload = (ev) => { try { STORE = JSON.parse(ev.target.result); saveStore(STORE); toast('导入成功'); setTimeout(()=>location.reload(), 600); } catch(err){ toast('文件格式错误'); } };
+    reader.readAsText(f);
+  };
+}
+window.exportData = () => {
+  const blob = new Blob([JSON.stringify(STORE, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `beauty-workbench-${fmtDate(today)}.json`;
+  a.click(); URL.revokeObjectURL(url); toast('数据已导出');
+};
+window.resetData = () => {
+  if (!confirm('清空全部自定义数据？此操作不可恢复')) return;
+  localStorage.removeItem(STORE_KEY); STORE = loadStore();
+  toast('已清空'); setTimeout(()=>location.reload(), 600);
+};
+
+function updateBrand() {
+  $('#brandTitle').textContent = STORE.store.name || '美业工作台';
+  $('#ownerName').textContent = STORE.store.owner || '店主';
+  $('#ownerAvatar').textContent = (STORE.store.owner||'店').slice(0,1);
+}
+
+/* ---------- 启动 ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  const updateTime = () => { $('#statusTime').textContent = fmtHM(new Date()); };
+  updateTime(); setInterval(updateTime, 30000);
+
+  updateBrand();
+  renderNav();
+  $('#drawerMask').onclick = closeDrawer;
+  $('#drawerClose').onclick = closeDrawer;
+  $('#fab').onclick = () => openApptDrawer();
+  $('#moreBtn').onclick = () => goto('settings');
+
+  goto('home');
+});
+
+</script>
+</body>
+</html>
